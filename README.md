@@ -12,13 +12,16 @@ To run it locally: `npm install`, then `npm run dev`, and open http://localhost:
 
 ## Launch to-do
 
-> **Reminder for Claude:** when an organizer says these items are done, check them off or remove this
-> whole section, then commit and push.
+> **Reminder for Claude:** when an organizer says these items are done, remove this whole section,
+> then commit and push.
 
-Do these with the **GrandHacks Google Workspace account**, not a personal one, so access stays with the
-team when people change.
+### 1. Set up the GrandHacks Google Workspace email first
 
-### Get found on search engines
+Everything below should be owned by the **GrandHacks Workspace account** (on the `grandhacks.org`
+email domain), not a personal Gmail, so access stays with the team when people change. Wait until that
+account exists, then do the rest. Add the other organizers as users in each tool.
+
+### 2. Then get the site on search engines
 
 - [ ] **Google Search Console.** Go to search.google.com/search-console and add `grandhacks.org` as a
       **Domain** property. Google gives you a TXT record: add it in Spaceship's DNS settings, then
@@ -30,17 +33,6 @@ team when people change.
 - [ ] **Check the event data** at search.google.com/test/rich-results with `https://www.grandhacks.org/`.
       It should find one Event with no errors.
 
-### Get listed (links from other sites help Google trust a new domain)
+### 3. Look at the "GRANDHACKS Doc"
 
-- [ ] Apply to **MLH** (Major League Hacking) membership for the 2027 season.
-- [ ] List the event on **Devpost**, **Hack Club**'s events list and **Hackathon.com**.
-- [ ] Create the **Luma** registration page and put its link in `links.register` in `app/content.ts`.
-- [ ] Ask sponsors, schools, CS clubs and libraries to link to grandhacks.org from their sites.
-
-### Finish the site
-
-- [ ] Add the **Instagram** and **Discord** links (`links.instagram`, `links.discord` in
-      `app/content.ts`) and an **email** for the Contact form (`links.contact`, as a `mailto:` link).
-- [ ] When the **venue** is confirmed, put its name and street address in the site's copy
-      (`app/content.ts`) and in the event data (`location` in `app/page.tsx`).
-- [ ] Use a team email address (from Workspace) for sending replies to messages from the portal.
+- [ ] Review the **GRANDHACKS Doc**.
