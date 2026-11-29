@@ -29,8 +29,6 @@ team when people change.
       **Import from Google Search Console**. Bing also feeds DuckDuckGo, Yahoo and ChatGPT search.
 - [ ] **Check the event data** at search.google.com/test/rich-results with `https://www.grandhacks.org/`.
       It should find one Event with no errors.
-- [ ] **Turn on Web Analytics** in Vercel: project `grandhacks-full`, **Analytics** tab, **Enable**. The
-      site already sends the data and needs only this switch.
 
 ### Get listed (links from other sites help Google trust a new domain)
 
