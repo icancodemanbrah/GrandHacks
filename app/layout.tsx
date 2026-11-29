@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { siteUrl } from "./lib/site";
+import { Analytics } from '@vercel/analytics/next';
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: "GrandHacks Overnight | Think Grand. Build Bold.",
@@ -12,7 +13,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
