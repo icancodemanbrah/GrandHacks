@@ -299,6 +299,9 @@
 .pKind[data-kind="sponsor"] {
   background: var(--gold);
 }
+.pKind[data-kind="judge"] {
+  background: var(--pale);
+}
 .pCard h3 {
   font-size: 19px;
   font-weight: 650;
@@ -312,6 +315,12 @@
 }
 .pWho:empty {
   display: none;
+}
+.pProfile {
+  justify-self: start;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .pLabel {
   margin-right: 8px;

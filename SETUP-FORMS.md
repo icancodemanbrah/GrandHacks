@@ -1,7 +1,7 @@
-# Setting up the Contact and Sponsor forms
+# Setting up the Contact, Sponsor and Judge forms
 
-The site has two forms: **Contact us** (on the page, on /parents and in the footer) and **Reach out to
-sponsor**. What people send is saved in a small database, and the organizers read it in a private
+The site has three forms: **Contact us** (on the page, on /parents and in the footer), **Reach out to
+sponsor** and **Apply to judge** (in the Judges section). What people send is saved in a small database, and the organizers read it in a private
 portal at `/portal/`. This guide gets that working. It takes about 15 minutes, and you don't need to
 change any code.
 
@@ -102,7 +102,7 @@ network pause sign-in from that network for 15 minutes.
 
 ## Testing on your computer
 
-You can try both forms and the portal locally without Upstash. Messages are then saved to
+You can try all three forms and the portal locally without Upstash. Messages are then saved to
 `.data/messages.json` in the project folder, which git ignores.
 
 1. Install the project's dependencies once, if you haven't: `npm install`.
@@ -169,7 +169,7 @@ device removes its cookie but doesn't end sessions on other devices.
 Parents may write about their child's health, allergies or needs, so treat the portal as private.
 
 - **What's kept:** the name (if given), the role or organization, how to reach them, the message, the
-  sponsor choices, the time it was sent, and its status.
+  sponsor choices, a judge's LinkedIn link (if given), the time it was sent, and its status.
 - **What isn't kept:** the visitor's network (IP) address, except in counters that delete themselves
   after 10 to 15 minutes, the name typed on the name tag, and anything in the visitor's browser.
 - Messages stay in Upstash until you delete them. Once a message is answered and you no longer need
@@ -182,6 +182,8 @@ Parents may write about their child's health, allergies or needs, so treat the p
 
 - **Wording** of the forms, the portal and their messages: `app/content.ts`, in `forms`, `panels` and
   `portal`.
+- **Judges on the page:** once a judge confirms, add them to `judgeList` in `app/content.ts` (name,
+  half a sentence, a square photo in `public/judges/`, and their LinkedIn URL).
 - **An "Email us" link** under the Contact form: put a `mailto:` link in `links.contact` in
   `app/content.ts`.
 - **Limits:** messages per network in `app/api/messages/route.ts` (`SENDS`, `WINDOW`), passcode tries

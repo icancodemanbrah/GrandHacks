@@ -2,7 +2,7 @@
 
 // Paste a URL the day it goes live. Anything left empty shows its status instead of a dead link.
 export const links = {
-  register: "", // Luma event page
+  register: "https://luma.com/g2ki3p8k", // Luma event page
   // "Contact us" and "Reach out to sponsor" always open the site's own forms, whose messages go to /portal.
   contact: "", // mailto:, shown as "Email us" on the Contact form once it's live
   rules: "",
@@ -89,7 +89,7 @@ export const tag = {
   label: "First name or nickname",
   placeholder: "Your name",
   role: "GrandHacks Attendee",
-  when: "June 19–20, 2027",
+  when: "June 12–13, 2027",
   where: "San Francisco",
   notTicket: links.register ? "Not a ticket. Register on Luma." : "Not a ticket. Registration opens on Luma.",
 };
@@ -107,10 +107,10 @@ export const cleanName = (value: string) => {
 };
 
 /* ---------- Schedule ---------- */
-// Local minutes from midnight on June 19. Sunday continues on the same clock.
+// Local minutes from midnight on June 12. Sunday continues on the same clock.
 const SUNDAY = 24 * 60;
-export const SUNSET = 20 * 60 + 34;
-export const SUNRISE = SUNDAY + 5 * 60 + 48;
+export const SUNSET = 20 * 60 + 31; // 8:31 PM, June 12, 2027
+export const SUNRISE = SUNDAY + 5 * 60 + 47; // 5:47 AM, June 13, 2027
 
 type Stamp = { at: number; until?: number; what: string };
 
@@ -174,16 +174,63 @@ export const awards: Award[] = [
 ];
 
 /* ---------- Sponsors ---------- */
+// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. The full
+// list of what each tier gets is in the PDF; `perk` is the one line the page shows. `spots` is how many
+// open spots a tier draws, for the look of the wall only: no tier has a limit.
+export type Tier = { name: string; price: string; perk: string; spots: number };
+
+export const tiers = [
+  { name: "Grand Partner", price: "$5K", perk: "“GrandHacks, presented by you”", spots: 1 },
+  { name: "Golden Gate", price: "$3K", perk: "A judge’s seat and your own named prize", spots: 2 },
+  { name: "Cable Car", price: "$1.5K", perk: "A table at the event and your logo on the shirt", spots: 3 },
+  { name: "Commuter", price: "$500", perk: "Your logo on the site and swag and stickers for hackers", spots: 4 },
+  // in-kind partners, who give things instead of cash; the benefits are worked out with each one
+  { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits, swag or space instead of cash", spots: 3 },
+] as const satisfies readonly Tier[];
+
+// Add a sponsor once they've signed. `tier` is one of the tier names above (a typo fails the build), `logo` a small image in
+// public/sponsors/ (optional), and `url` their site (optional). They replace that tier's open spots.
+//   { name: "Acme", tier: "Golden Gate", logo: "/sponsors/acme.svg", url: "https://acme.com" },
+export type Sponsor = { name: string; tier: (typeof tiers)[number]["name"]; logo?: string; url?: string };
+
+export const sponsorList: Sponsor[] = [];
+
 export const sponsors = {
   title: ["Sponsors make it ", "free", "."],
   text: "GrandHacks is free for every student. Sponsors make that possible, covering food, hardware, and prizes for 200+ young builders in San Francisco.",
+  prospectus: "View the prospectus",
+  prospectusFile: "/grandhacks-prospectus.pdf",
+  tiersLabel: "Sponsor tiers",
+  open: "Your company",
+  // read once per tier, in place of the open spots drawn there
+  openSpots: "Open to sponsors",
+  custom: "Every tier is negotiable, and we can design a custom one with you.",
   ask: "What would you like to support?",
   chips: ["Meals", "Prizes", "Hardware", "Workshops", "Swag", "Something else"],
   picked: "You picked: ",
   none: "nothing yet",
   cta: "Reach out to sponsor",
-  slot: "Your logo here",
-  slots: "Open sponsor spots",
+};
+
+/* ---------- Judges ---------- */
+// Add a judge once they've confirmed. `photo` is a square image in public/judges/ (about 160 × 160),
+// `line` is half a sentence, and `linkedin` is their full profile URL. The card links there.
+//   { name: "Ada Lovelace", line: "Engineer at Analytical Engines", photo: "/judges/ada.jpg", linkedin: "https://www.linkedin.com/in/…" },
+export type Judge = { name: string; line: string; photo: string; linkedin: string };
+
+export const judgeList: Judge[] = [];
+
+export const judges = {
+  title: ["Meet the ", "judges", "."],
+  text: "They judge the demos on Sunday. More are announced as they confirm.",
+  group: "Judges",
+  // how many open spots show while fewer judges than that are announced
+  spots: 3,
+  soon: "Judge announced soon",
+  ask: "Want to judge student projects?",
+  cta: "Apply to judge",
+  // read after the judge's name and line, for screen readers
+  linkedin: ". LinkedIn profile, opens in a new tab",
 };
 
 /* ---------- Questions ---------- */
@@ -278,7 +325,7 @@ export const parentTopics: ParentTopic[] = [
       {
         id: "when-and-where",
         q: "When and where is it?",
-        a: "In San Francisco, from 8:30 AM on Saturday, June 19 to 1 PM on Sunday, June 20, 2027. You can plan around those times now: be in the city for check-in on Saturday morning, and back for pickup when the awards finish on Sunday afternoon.",
+        a: "In San Francisco, from 8:30 AM on Saturday, June 12 to 1 PM on Sunday, June 13, 2027. You can plan around those times now: be in the city for check-in on Saturday morning, and back for pickup when the awards finish on Sunday afternoon.",
         tbc: "the exact venue and its address.",
         keys: "date dates day days time times long length hours venue location address place san francisco sf june weekend saturday sunday",
       },
@@ -421,7 +468,7 @@ export const parentTopics: ParentTopic[] = [
       {
         id: "drop-off-and-pickup",
         q: "How do drop-off and pickup work?",
-        a: "Check-in runs from 8:30 to 9:15 AM on Saturday, June 19. Plan to pick up your child at 1 PM on Sunday, June 20, when the closing ceremony ends. Leave extra time for parking in San Francisco, or set up a carpool with another family. After a short night, please arrange a ride home for your child, even if they usually drive.",
+        a: "Check-in runs from 8:30 to 9:15 AM on Saturday, June 12. Plan to pick up your child at 1 PM on Sunday, June 13, when the closing ceremony ends. Leave extra time for parking in San Francisco, or set up a carpool with another family. After a short night, please arrange a ride home for your child, even if they usually drive.",
         tbc: "the address, the entrance, and who can sign a student in and out.",
         keys: "drop off dropoff drop-off pick up pickup pick-up check in check-in checkin arrive arrival collect parking drive driving transport bus transit bart muni carpool ride home",
       },
@@ -490,7 +537,7 @@ export const parentTopics: ParentTopic[] = [
         q: "When does registration open?",
         a: links.register
           ? "Registration is open now, on Luma. It’s free. Register with an email address your family checks, so updates and permission forms reach you."
-          : "It isn’t open yet, so you haven’t missed it. Registration will be on Luma, free of charge, and the link will be posted on this site. For now, keep June 19–20, 2027 free, and have your child talk to anyone they’d like on their team.",
+          : "It isn’t open yet, so you haven’t missed it. Registration will be on Luma, free of charge, and the link will be posted on this site. For now, keep June 12–13, 2027 free, and have your child talk to anyone they’d like on their team.",
         tbc: links.register ? undefined : "the opening date and the deadline.",
         keys: "register registration sign up signup apply application enroll join luma open opens deadline",
       },
@@ -541,19 +588,19 @@ export const parentTopics: ParentTopic[] = [
 
 export const parents = {
   nav: "Parents",
-  label: "GrandHacks · June 19–20, 2027",
+  label: "GrandHacks · June 12–13, 2027",
   title: ["For ", "parents", " and guardians"],
   intro: "GrandHacks is a free overnight hackathon for middle and high school students in San Francisco.",
-  why: "It runs from 8:30 AM on Saturday, June 19 to 1 PM on Sunday, June 20, 2027. Students get 24 hours to build a project from scratch, on their own or in a team of up to five, then show it to the judges. No experience is needed. It’s a weekend of learning by doing, and they go home with something they made.",
+  why: "It runs from 8:30 AM on Saturday, June 12 to 1 PM on Sunday, June 13, 2027. Students get 24 hours to build a project from scratch, on their own or in a team of up to five, then show it to the judges. No experience is needed. It’s a weekend of learning by doing, and they go home with something they made.",
   facts: [
-    { label: "When", value: "June 19–20, 2027", line: "8:30 AM Saturday to 1 PM Sunday" },
+    { label: "When", value: "June 12–13, 2027", line: "8:30 AM Saturday to 1 PM Sunday" },
     // TBC: the venue.
     { label: "Where", value: "San Francisco", line: "Venue announced soon" },
     { label: "Who", value: "Middle & high schoolers", line: "No experience needed" },
     { label: "Cost", value: "Free", line: links.register ? "Registration is open on Luma" : "Registration opens on Luma" },
   ],
   // on the poster
-  poster: ["June", "19–20"],
+  poster: ["June", "12–13"],
   pending: "Still being settled: the venue, supervision, menu and sleeping arrangements. Every family will hear before the event.",
   // before an answer's `tbc`
   tbc: "Still being settled:",
@@ -578,9 +625,9 @@ export const parents = {
 };
 
 /* ---------- Overlays ---------- */
-export type Panel = "Registration" | "Sponsorship" | "Contact";
+export type Panel = "Registration" | "Sponsorship" | "Contact" | "Judging";
 
-// Registration is a note. Sponsorship and Contact open the forms below, under these titles.
+// Registration is a note. Sponsorship, Contact and Judging open the forms below, under these titles.
 export const panels: Record<Panel, { title: string; text: string }> = {
   Registration: {
     title: "Not yet.",
@@ -594,6 +641,10 @@ export const panels: Record<Panel, { title: string; text: string }> = {
     title: "Contact us",
     text: "Ask the organizers anything about GrandHacks. Tell us how you’d like us to reach you, and we’ll get back to you.",
   },
+  Judging: {
+    title: "Judge at GrandHacks",
+    text: "Judging is on Sunday, June 13, 2027, in San Francisco. Tell us a little about yourself, and the organizers will get back to you.",
+  },
 };
 
 export const overlay = {
@@ -604,13 +655,17 @@ export const overlay = {
   skip: "Skip to event details",
 };
 
-/* ---------- Contact and Sponsor forms ---------- */
+/* ---------- Contact, Sponsor and Judge forms ---------- */
 // What a visitor sends goes to the organizers' portal and nowhere else. The name tag's name is never in it.
 export const forms = {
   roles: ["Student", "Parent or guardian", "Teacher", "Sponsor", "Other"],
   name: "Name",
   yourName: "Your name",
   organization: "Organization",
+  work: "What you do",
+  workHint: "Software engineer at Acme",
+  linkedin: "LinkedIn profile",
+  linkedinHint: "https://www.linkedin.com/in/your-name",
   optional: "(optional)",
   role: "I’m a…",
   reach: "How should we reach you?",
@@ -624,6 +679,7 @@ export const forms = {
   sending: "Sending…",
   retry: "Try again",
   privacy: "We only use this to reply to you.",
+  judgePrivacy: "The organizers use this to review your application and reply to you.",
   trap: "Leave this empty",
   thanks: "Thanks!",
   // "We’ll get back to you by email." Another way to reach them is said as they wrote it.
@@ -635,6 +691,8 @@ export const forms = {
     kind: "This isn’t a form we know.",
     name: "Tell us your name.",
     organization: "Tell us your organization.",
+    work: "Tell us what you do.",
+    linkedin: "Paste a LinkedIn profile link, like https://www.linkedin.com/in/your-name.",
     role: "Choose the one that fits best.",
     method: "Choose how we should reach you.",
     email: "Enter an email address, like name@example.com.",
@@ -660,8 +718,11 @@ export const footer = {
   line: "Think Grand. Build Bold. © 2027 GrandHacks",
 };
 
-export const footerRows: { label: string; status: string; href?: string; panel?: Panel }[] = [
-  { label: "Registration", status: "On Luma, not open yet", href: links.register },
+// `link` is what a live link says; without it, it says "Open".
+export const footerRows: { label: string; status: string; href?: string; link?: string; panel?: Panel }[] = [
+  { label: "Registration", status: "Open on Luma", href: links.register, link: "Register on Luma" },
+  // the calendar reminder, which the Register buttons skip now that they go straight to Luma
+  { label: "Calendar", status: "Add to calendar", href: "/grandhacks.ics", link: "Add to calendar" },
   { label: "Contact", status: "Contact us", panel: "Contact" },
   { label: "Rules & policies", status: "Published before the event", href: links.rules },
   { label: "Discord", status: "Not live yet", href: links.discord },
@@ -671,11 +732,11 @@ export const footerRows: { label: string; status: string; href?: string; panel?:
 export const calendar = {
   file: "/grandhacks.ics",
   google:
-    "https://calendar.google.com/calendar/render?action=TEMPLATE&text=GrandHacks%20(reminder%2C%20not%20registered)&dates=20270619T153000Z%2F20270620T200000Z&location=San%20Francisco%2C%20venue%20to%20be%20announced&details=A%20calendar%20reminder.%20It%20does%20not%20register%20you.%20Registration%20will%20be%20on%20Luma.",
+    "https://calendar.google.com/calendar/render?action=TEMPLATE&text=GrandHacks%20(reminder%2C%20not%20registered)&dates=20270612T153000Z%2F20270613T200000Z&location=San%20Francisco%2C%20venue%20to%20be%20announced&details=A%20calendar%20reminder.%20It%20does%20not%20register%20you.%20Register%20on%20Luma%3A%20https%3A%2F%2Fluma.com%2Fg2ki3p8k",
 };
 
 /* ---------- The organizers' portal (/portal) ---------- */
-// Where the Contact and Sponsor messages are read. Nothing on the site links here.
+// Where the Contact, Sponsor and Judge messages are read. Nothing on the site links here.
 export const portal = {
   title: "Messages | GrandHacks",
   brand: "GrandHacks",
@@ -714,7 +775,7 @@ export const portal = {
   refreshing: "Refreshing…",
   signOut: "Sign out",
   kindLabel: "Form",
-  kinds: { all: "All", contact: "Contact", sponsor: "Sponsor" },
+  kinds: { all: "All", contact: "Contact", sponsor: "Sponsor", judge: "Judge" },
   statusLabel: "Status",
   statuses: { new: "New", replied: "Replied", archived: "Archived" },
   search: "Search",
@@ -739,6 +800,7 @@ export const portal = {
   copied: "Copied",
   noCopy: "Couldn’t copy. Select it instead.",
   supports: "Would like to support",
+  linkedin: "LinkedIn profile",
   noMessage: "No message.",
   mark: { replied: "Mark as replied", archived: "Archive", new: "Mark as new" },
   remove: "Delete",

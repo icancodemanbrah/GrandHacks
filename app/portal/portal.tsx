@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { portal } from "../content";
-import { statuses, type Kind, type Message, type SponsorFields, type Status } from "../lib/messages";
+import { linkedinOk, statuses, type Kind, type Message, type SponsorFields, type Status } from "../lib/messages";
 import "./portal.css";
 
 type View = "loading" | "signin" | "inbox" | "setup" | "trouble";
 type Tab = "all" | Kind;
-const tabs: Tab[] = ["all", "contact", "sponsor"];
+const tabs: Tab[] = ["all", "contact", "sponsor", "judge"];
 // the order a card offers its changes in
 const changes: Status[] = ["replied", "archived", "new"];
 
@@ -26,13 +26,15 @@ const when = (iso: string) => {
 };
 
 const sponsor = (m: Message) => (m.kind === "sponsor" ? (m as SponsorFields) : null);
+// a sponsor's organization, a judge's line about what they do, or a contact's role
+const who = (m: Message) => ("organization" in m ? m.organization : "role" in m ? m.role : "");
+// Checked again here: a stored message is only as safe as the check that ran when it was sent.
+const profile = (m: Message) => (m.kind === "judge" && linkedinOk(m.linkedin ?? "") ? m.linkedin : "");
 // lower case and without accents, so "jose" finds "José"
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const words = (m: Message) =>
   fold(
-    [m.name, sponsor(m)?.organization ?? ("role" in m ? m.role : ""), m.reach?.value, m.message, ...(sponsor(m)?.supports ?? [])].join(
-      " ",
-    ),
+    [m.name, who(m), profile(m), m.reach?.value, m.message, ...(sponsor(m)?.supports ?? [])].join(" "),
   );
 
 type Answer = { messages?: Message[]; left?: number; retryAfter?: number };
@@ -208,7 +210,12 @@ function Card({
         <time dateTime={m.createdAt}>{when(m.createdAt)}</time>
       </div>
       <h3 id={title}>{m.name || portal.noName}</h3>
-      <p className="pWho">{s ? s.organization : "role" in m ? m.role : ""}</p>
+      <p className="pWho">{who(m)}</p>
+      {profile(m) && (
+        <a className="pProfile" href={profile(m)} target="_blank" rel="noreferrer">
+          {portal.linkedin}
+        </a>
+      )}
       <Reach message={m} say={say} />
       <p className={m.message ? "pText" : "pText pNone"}>{m.message || portal.noMessage}</p>
       {s?.supports?.length > 0 && (
@@ -270,7 +277,7 @@ function Card({
   );
 }
 
-// The organizers' inbox for the Contact and Sponsor forms.
+// The organizers' inbox for the Contact, Sponsor and Judge forms.
 export function Portal() {
   const [view, setView] = useState<View>("loading"),
     [messages, setMessages] = useState<Message[]>([]),

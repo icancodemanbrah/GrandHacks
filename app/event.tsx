@@ -7,6 +7,7 @@ import { About } from "./sections/about";
 import { FAQ } from "./sections/faq";
 import "./sections/finale.css";
 import { Hero } from "./sections/hero";
+import { Judges } from "./sections/judges";
 import { Parents } from "./sections/parents";
 import { Prizes } from "./sections/prizes";
 import { Schedule } from "./sections/schedule";
@@ -51,7 +52,11 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" }) 
     [story, setStory] = useState<Story>(firstStory),
     [picks, setPicks] = useState<string[]>([]),
     // What's been typed into each form, kept while the page is open so closing one loses nothing.
-    [drafts, setDrafts] = useState<{ contact: Draft; sponsor: Draft }>({ contact: blankDraft, sponsor: blankDraft });
+    [drafts, setDrafts] = useState<{ contact: Draft; sponsor: Draft; judge: Draft }>({
+      contact: blankDraft,
+      sponsor: blankDraft,
+      judge: blankDraft,
+    });
   const dialog = useRef<HTMLDialogElement>(null),
     // where the last press on the overlay began, so a drag out of a text box doesn't close it
     pressed = useRef<EventTarget | null>(null),
@@ -199,7 +204,7 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" }) 
   ];
   const isMenu = modal === "menu",
     panel = modal && modal !== "menu" ? modal : null,
-    kind = panel === "Contact" ? "contact" : panel === "Sponsorship" ? "sponsor" : null,
+    kind = panel === "Contact" ? "contact" : panel === "Sponsorship" ? "sponsor" : panel === "Judging" ? "judge" : null,
     past = at.tone !== "hero";
   return (
     <>
@@ -247,6 +252,7 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" }) 
             <Schedule />
             <Prizes />
             <Sponsors picks={picks} setPicks={setPicks} open={open} />
+            <Judges open={open} />
             <FAQ open={open} />
           </>
         ) : (

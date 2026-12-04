@@ -1,14 +1,14 @@
-// What the Contact and Sponsor forms send, and the one check that both the form and the server run on it.
+// What the Contact, Sponsor and Judge forms send, and the one check that both the form and the server run on it.
 import { forms, sponsors } from "../content";
 
-export type Kind = "contact" | "sponsor";
+export type Kind = "contact" | "sponsor" | "judge";
 export type Method = "email" | "phone" | "other";
 export type Status = "new" | "replied" | "archived";
 export const methods: Method[] = ["email", "phone", "other"];
 export const statuses: Status[] = ["new", "replied", "archived"];
 
 // The most each answer can hold, in characters, and the least a contact message needs.
-export const limits = { name: 100, organization: 120, email: 254, phone: 30, other: 120, message: 2000 };
+export const limits = { name: 100, organization: 120, linkedin: 200, email: 254, phone: 30, other: 120, message: 2000 };
 export const shortest = 10;
 
 export type Reach = { method: Method; value: string };
@@ -21,9 +21,13 @@ export type SponsorFields = {
   supports: string[];
   message: string;
 };
-export type Fields = ContactFields | SponsorFields;
+// `organization` holds what the judge does, like "Software engineer at Acme".
+export type JudgeFields = { kind: "judge"; name: string; organization: string; linkedin: string; reach: Reach; message: string };
+export type Fields = ContactFields | SponsorFields | JudgeFields;
 export type Message = Fields & { id: string; createdAt: string; status: Status };
-export type Problems = Partial<Record<"kind" | "name" | "organization" | "role" | "reach" | "supports" | "message", string>>;
+export type Problems = Partial<
+  Record<"kind" | "name" | "organization" | "linkedin" | "role" | "reach" | "supports" | "message", string>
+>;
 
 // Plain text only: control characters and the marks that reorder text on screen come out.
 const unseen = /[\p{Cc}\p{Bidi_Control}]/gu;
@@ -38,6 +42,22 @@ const lines = (v: unknown) =>
         .trim()
     : "";
 
+// Only an https link to someone's LinkedIn profile (linkedin.com/in/…), since the portal shows it as one.
+export function linkedinOk(v: string) {
+  try {
+    const u = new URL(v);
+    // spelled out, since URL() also reads "https:linkedin.com/…", which a link would resolve on this site
+    return (
+      /^https:\/\//i.test(v) &&
+      !u.username &&
+      !u.password &&
+      /^([a-z]{2,3}\.)?linkedin\.com$/i.test(u.hostname) &&
+      /^\/in\/[^/]+\/?$/.test(u.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 // Loose on purpose: 7 to 15 digits, the usual + ( ) - . and spaces, and an optional extension.
 function phoneOk(v: string) {
@@ -87,6 +107,16 @@ export function check(input: unknown): { value: Fields | null; problems: Problem
       problems.supports = forms.problems.supports;
     const supports = sponsors.chips.filter((c) => Array.isArray(picked) && picked.includes(c));
     return done({ kind: "sponsor", name, organization, reach, supports, message });
+  }
+  if (o.kind === "judge") {
+    const organization = line(o.organization),
+      linkedin = line(o.linkedin);
+    if (!name) problems.name = forms.problems.name;
+    if (!organization) problems.organization = forms.problems.work;
+    else if (organization.length > limits.organization) problems.organization = forms.problems.long(limits.organization);
+    if (linkedin.length > limits.linkedin) problems.linkedin = forms.problems.long(limits.linkedin);
+    else if (linkedin && !linkedinOk(linkedin)) problems.linkedin = forms.problems.linkedin;
+    return done({ kind: "judge", name, organization, linkedin, reach, message });
   }
   return { value: null, problems: { kind: forms.problems.kind } };
 }

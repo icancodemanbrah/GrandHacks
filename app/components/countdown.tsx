@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-// Check-in opens at 8:30 AM Pacific (PDT) on Saturday, June 19, 2027.
-const KICKOFF = Date.parse("2027-06-19T08:30:00-07:00");
+// Check-in opens at 8:30 AM Pacific (PDT) on Saturday, June 12, 2027.
+const KICKOFF = Date.parse("2027-06-12T08:30:00-07:00");
 const UNITS = [
   ["Days", 86_400_000],
   ["Hours", 3_600_000],
@@ -34,7 +34,7 @@ export function Countdown() {
       role="timer"
       aria-label={
         left === null
-          ? "Countdown to GrandHacks on June 19"
+          ? "Countdown to GrandHacks on June 12"
           : `${values[0][1]} days until GrandHacks`
       }
     >

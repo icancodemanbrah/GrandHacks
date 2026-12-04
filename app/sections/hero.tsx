@@ -28,7 +28,7 @@ export function Hero({ open }: { open: (panel: "Registration") => void }) {
         <p>
           Overnight Hackathon
           <br />
-          June 19–20, 2027
+          June 12–13, 2027
           <br />
           San Francisco
         </p>
@@ -36,7 +36,7 @@ export function Hero({ open }: { open: (panel: "Registration") => void }) {
       </div>
       {card && (
         <aside className="heroCard">
-          <strong>Registration opens soon on Luma</strong>
+          <strong>Registration is open on Luma</strong>
           <button
             className="cross"
             aria-label="Dismiss registration card"

@@ -11,13 +11,188 @@
   display: grid;
   gap: 18px;
 }
-.sponsorPick {
-  grid-column: 1 / span 5;
+/* small, beside the heading: the full prospectus for anyone who wants the details */
+.prospectus {
+  grid-column: 9 / -1;
+  align-self: end;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 100px;
+  box-shadow: inset 0 0 0 1.5px rgb(251 244 230 / 0.7);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.prospectus:hover {
+  background: var(--cream);
+  color: var(--steel);
+}
+.prospectus svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* ---------- The wall: one row per tier ---------- */
+.wall {
+  grid-column: 1 / -1;
   display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: 18px;
-  padding-top: clamp(40px, 7svh, 72px);
+  gap: clamp(28px, 4.5svh, 44px);
+  margin-top: clamp(40px, 7svh, 72px);
+  /* each tier sets the size of its spots */
+  --spot-h: 64px;
+  --spot-font: 18px;
+}
+.tier[data-rank="0"] {
+  --spot-h: clamp(96px, 9vw, 132px);
+  --spot-font: clamp(28px, 3vw, 46px);
+}
+.tier[data-rank="1"] {
+  --spot-h: clamp(80px, 7vw, 104px);
+  --spot-font: clamp(23px, 2.2vw, 34px);
+}
+.tier[data-rank="2"] {
+  --spot-h: clamp(68px, 5.6vw, 84px);
+  --spot-font: clamp(20px, 1.7vw, 26px);
+}
+.tier[data-rank="3"] {
+  --spot-h: clamp(58px, 4.6vw, 68px);
+  --spot-font: clamp(17px, 1.3vw, 20px);
+}
+/* Bridge Builders, who give in kind */
+.tier[data-rank="4"] {
+  --spot-h: clamp(52px, 4vw, 60px);
+  --spot-font: clamp(16px, 1.15vw, 18px);
+}
+/* GRAND PARTNER  $5K  ———————————  “GrandHacks, presented by you” */
+.tierHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 14px;
+}
+.tierName,
+.tierPrice {
+  font: 14px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tierPrice {
+  padding: 3px 9px;
+  border-radius: 100px;
+  background: rgb(20 16 11 / 0.22);
+  color: var(--pale);
+  letter-spacing: 0.02em;
+}
+.tierRule {
+  flex: 1 1 40px;
+  height: 1px;
+  background: rgb(251 244 230 / 0.32);
+}
+.tierPerk {
+  font-size: 15px;
+  font-weight: 500;
+  color: rgb(251 244 230 / 0.84);
+}
+.tierSpots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* a signed sponsor: their logo and name on a cream plate */
+.sponsor {
+  min-width: 0;
+  max-width: 100%;
+}
+.sponsor > :is(a, span) {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--spot-h);
+  padding: 0.3em 1em;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: var(--spot-font);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.sponsor img {
+  flex: none;
+  height: 1.2em;
+  width: auto;
+  max-width: 40%;
+  object-fit: contain;
+}
+.sponsor a {
+  transition: translate 0.2s;
+}
+.sponsor a:hover {
+  translate: 0 -2px;
+}
+/* an open spot, the same size as a sponsor's plate, drawn in dashes */
+.openSpot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--spot-h);
+  padding: 0 1em;
+  overflow: hidden;
+  border: 1.5px dashed rgb(251 244 230 / 0.5);
+  border-radius: 14px;
+  background: rgb(20 16 11 / 0.08);
+  font-size: var(--spot-font);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: rgb(251 244 230 / 0.8);
+}
+/* The wall's last row: what to support and the way to say so, on one panel. */
+.sponsorPick {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 28px var(--gap);
+  margin-top: clamp(40px, 7svh, 64px);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 20px;
+  background: rgb(20 16 11 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(251 244 230 / 0.22);
+}
+.pickSend {
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+  text-align: right;
+}
+/* the ink outline these would draw is too faint on the steel and the panel */
+.sponsorCta:focus-visible,
+.chip:focus-visible,
+.sponsor a:focus-visible {
+  outline-color: var(--cream);
+}
+.pickNote {
+  max-width: 22em;
+  font-size: 0.84em;
+  color: rgb(251 244 230 / 0.84);
 }
 .chips {
   display: flex;
@@ -84,6 +259,7 @@
   }
 }
 .chipSum {
+  margin-top: 14px;
   min-height: 1.5em;
   font-size: 0.9em;
   color: rgb(251 244 230 / 0.84);
@@ -107,30 +283,6 @@
 .sponsorCta:focus-visible span {
   translate: 4px 0;
 }
-.slots {
-  grid-column: 7 / -1;
-  align-self: start;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin: clamp(40px, 7svh, 72px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.slots li {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1.5px dashed rgb(251 244 230 / 0.55);
-  border-radius: 14px;
-  background: rgb(20 16 11 / 0.08);
-  text-align: center;
-  font-size: 15px;
-  font-weight: 600;
-  color: rgb(251 244 230 / 0.84);
-}
 .slotText {
   transition:
     opacity 0.2s,
@@ -139,7 +291,7 @@
 /* a stand-in logo drops into the spot: hover one, or reach for the button and they all fill */
 .slotLogo {
   position: absolute;
-  inset: 18%;
+  inset: 16% 14%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -154,13 +306,13 @@
     opacity 0.2s;
 }
 .slotLogo svg {
-  width: 26%;
-  max-width: 34px;
-  height: auto;
+  width: auto;
+  height: 46%;
+  max-height: 34px;
 }
 /* a wordmark, drawn as two bars */
 .slotLogo i {
-  width: 38%;
+  width: 34%;
   height: 22%;
   max-height: 14px;
   border-radius: 3px;
@@ -169,11 +321,11 @@
     linear-gradient(rgb(168 54 26 / 0.45), rgb(168 54 26 / 0.45)) 0 100% / 64% 30% no-repeat;
 }
 @media (hover: hover) {
-  .slots li:hover .slotLogo {
+  .openSpot:hover .slotLogo {
     opacity: 1;
     translate: 0 0;
   }
-  .slots li:hover .slotText {
+  .openSpot:hover .slotText {
     opacity: 0;
     translate: 0 30%;
   }
@@ -188,17 +340,65 @@
   translate: 0 30%;
 }
 @media (max-width: 900px) {
-  .sponsorsHead,
-  .sponsorPick,
-  .slots {
+  .sponsorsHead {
     grid-column: 1 / -1;
   }
-  .slots {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .sponsorPick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pickSend {
+    justify-items: start;
+    text-align: left;
+  }
+  .prospectus {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 20px;
   }
 }
 @media (max-width: 560px) {
   .sponsorCta {
     width: 100%;
+  }
+  /* the perk goes under the name, so the row doesn't wrap mid-line */
+  .tierPerk {
+    flex-basis: 100%;
+  }
+  /* at most two open spots a tier, so the wall stays short; they sit side by side only when
+     "Your company" fits, and stack when it doesn't */
+  .openSpot,
+  .sponsor {
+    flex: 1 1 auto;
+  }
+  .openSpot {
+    padding: 0 0.8em;
+  }
+  .openSpot ~ .openSpot ~ .openSpot {
+    display: none;
+  }
+  .tier[data-rank="1"] {
+    --spot-font: 20px;
+  }
+  .tier[data-rank="2"] {
+    --spot-font: 17px;
+  }
+  .tier[data-rank="3"],
+  .tier[data-rank="4"] {
+    --spot-font: 15px;
+  }
+  .pickSend {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  /* so the button shrinks to the panel instead of running past it */
+  .sponsorCta {
+    white-space: normal;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sponsor a:hover {
+    translate: none;
   }
 }

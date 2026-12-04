@@ -5,7 +5,7 @@ export function Foot({ open }: { open: (panel: Panel) => void }) {
   return (
     <div className="wrap foot">
       <dl>
-        {footerRows.map(({ label, status, href, panel }) => (
+        {footerRows.map(({ label, status, href, link, panel }) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>
@@ -14,7 +14,9 @@ export function Foot({ open }: { open: (panel: Panel) => void }) {
                   {status}
                 </button>
               ) : href ? (
-                <a href={href}>{footer.open}</a>
+                <a href={href} download={href.endsWith(".ics") || undefined}>
+                  {link ?? footer.open}
+                </a>
               ) : (
                 status
               )}

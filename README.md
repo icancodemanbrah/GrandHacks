@@ -1,7 +1,7 @@
 # GrandHacks
 
 The website for GrandHacks, a free overnight hackathon for middle and high school students in San
-Francisco, June 19–20, 2027. Live at **https://www.grandhacks.org**.
+Francisco, June 12–13, 2027. Live at **https://www.grandhacks.org**.
 
 - Built with Next.js and hosted on Vercel (project `grandhacks-full`).
 - Every push to `main` on this repository redeploys the live site.

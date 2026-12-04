@@ -10,6 +10,7 @@ export type Draft = {
   name: string;
   role: string;
   organization: string;
+  linkedin: string;
   method: Method;
   reach: Record<Method, string>;
   message: string;
@@ -18,6 +19,7 @@ export const blankDraft: Draft = {
   name: "",
   role: "",
   organization: "",
+  linkedin: "",
   method: "email",
   reach: { email: "", phone: "", other: "" },
   message: "",
@@ -26,7 +28,8 @@ export const blankDraft: Draft = {
 const inputType = { email: "email", phone: "tel", other: "text" } as const;
 const autoFill = { email: "email", phone: "tel", other: "off" } as const;
 // the order of the fields, so the cursor goes to the first one that needs a fix
-const order = ["name", "organization", "role", "reach", "supports", "message"] as const;
+const order = ["name", "organization", "linkedin", "role", "reach", "supports", "message"] as const;
+const panelOf = { contact: panels.Contact, sponsor: panels.Sponsorship, judge: panels.Judging };
 
 function Field({
   id,
@@ -57,7 +60,7 @@ function Field({
   );
 }
 
-// The Contact form, or the Sponsor form. The sponsor chips are the Sponsors section's own picks, so
+// The Contact, Sponsor or Judge form. The sponsor chips are the Sponsors section's own picks, so
 // what a visitor chose there is already chosen here, and a change here shows there too.
 export function MessageForm({
   kind,
@@ -74,7 +77,7 @@ export function MessageForm({
   setPicks: (next: (was: string[]) => string[]) => void;
   onDone: () => void;
 }) {
-  const panel = kind === "contact" ? panels.Contact : panels.Sponsorship;
+  const panel = panelOf[kind];
   const [phase, setPhase] = useState<"editing" | "sending" | "sent" | "failed">("editing"),
     [tried, setTried] = useState(false),
     // what the server said needs a fix, until the next edit
@@ -91,7 +94,9 @@ export function MessageForm({
   const { value, problems: found } = check(
     kind === "contact"
       ? { kind, name: draft.name, role: draft.role, reach, message: draft.message }
-      : { kind, name: draft.name, organization: draft.organization, reach, supports: picks, message: draft.message },
+      : kind === "judge"
+        ? { kind, name: draft.name, organization: draft.organization, linkedin: draft.linkedin, reach, message: draft.message }
+        : { kind, name: draft.name, organization: draft.organization, reach, supports: picks, message: draft.message },
   );
   // Fixes show once a send has been tried, and each one goes as soon as its answer is right.
   const problems: Problems = { ...told, ...(tried ? found : {}) };
@@ -192,25 +197,48 @@ export function MessageForm({
           type="text"
           autoComplete="name"
           maxLength={limits.name}
-          required={kind === "sponsor"}
+          required={kind !== "contact"}
           value={draft.name}
           onChange={(e) => edit({ name: e.target.value })}
           {...flag("name")}
         />
       </Field>
 
-      {kind === "sponsor" && (
-        <Field id={id("organization")} label={forms.organization} problem={problems.organization}>
+      {kind !== "contact" && (
+        <Field
+          id={id("organization")}
+          label={kind === "judge" ? forms.work : forms.organization}
+          problem={problems.organization}
+        >
           <input
             id={id("organization")}
             data-field="organization"
             type="text"
-            autoComplete="organization"
+            autoComplete={kind === "judge" ? "organization-title" : "organization"}
+            placeholder={kind === "judge" ? forms.workHint : undefined}
             maxLength={limits.organization}
             required
             value={draft.organization}
             onChange={(e) => edit({ organization: e.target.value })}
             {...flag("organization")}
+          />
+        </Field>
+      )}
+
+      {kind === "judge" && (
+        <Field id={id("linkedin")} label={forms.linkedin} note={forms.optional} problem={problems.linkedin}>
+          <input
+            id={id("linkedin")}
+            data-field="linkedin"
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            spellCheck={false}
+            placeholder={forms.linkedinHint}
+            maxLength={limits.linkedin}
+            value={draft.linkedin}
+            onChange={(e) => edit({ linkedin: e.target.value })}
+            {...flag("linkedin")}
           />
         </Field>
       )}
@@ -313,7 +341,7 @@ export function MessageForm({
       <Field
         id={id("message")}
         label={forms.message}
-        note={kind === "sponsor" ? forms.optional : undefined}
+        note={kind !== "contact" ? forms.optional : undefined}
         problem={problems.message}
       >
         <textarea
@@ -348,7 +376,7 @@ export function MessageForm({
         <button ref={send} type="submit" className="btn" disabled={phase === "sending"}>
           {phase === "sending" ? forms.sending : phase === "failed" ? forms.retry : forms.send}
         </button>
-        <p className="msgPrivacy">{forms.privacy}</p>
+        <p className="msgPrivacy">{kind === "judge" ? forms.judgePrivacy : forms.privacy}</p>
       </div>
     </form>
   );

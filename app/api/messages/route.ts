@@ -1,4 +1,4 @@
-// POST /api/messages/ takes one Contact or Sponsor form: { kind: "contact" | "sponsor", ...fields }.
+// POST /api/messages/ takes one Contact, Sponsor or Judge form: { kind: "contact" | "sponsor" | "judge", ...fields }.
 import { randomUUID } from "node:crypto";
 import { clientIp, json, readJson } from "../../lib/http";
 import { check } from "../../lib/messages";

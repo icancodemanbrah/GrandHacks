@@ -1,5 +1,8 @@
 # GrandHacks visual review
 
+Captured in November 2026, before the event moved to June 12–13, 2027 and registration opened on Luma.
+These are a record of the design at that point, not the current site.
+
 Production build captured in Chrome. Mobile captures use touch emulation. Each link opens the original viewport-sized PNG.
 
 | View | Desktop · 1440 × 900 | Mobile · 390 × 844 |
