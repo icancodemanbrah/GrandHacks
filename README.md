@@ -44,6 +44,13 @@ The bars are replaced by that text once it's pushed. Then update that page's dat
 - [ ] When do permission forms arrive? (`permission-forms`): the registration deadline.
 - [ ] Are there prizes? (`prizes`): the full list of prizes.
 
+### About us page
+
+Also in `app/content.ts`:
+
+- [ ] Each organizer's `role` in `organizers`, and Chase's last name.
+- [ ] `story` in `team`: a short paragraph about who's behind GrandHacks and why.
+
 ## Launch to-do
 
 > **Reminder:** when an organizer says these items are done, remove this whole section,
@@ -61,3 +68,9 @@ not a personal Gmail, and add the other organizers as users in each tool.
       **URL Inspection** on `https://www.grandhacks.org/` and choose **Request indexing**.
 - [ ] **Bing Webmaster Tools.** At bing.com/webmasters, sign in with the same Google account and choose
       **Import from Google Search Console**. Bing also feeds DuckDuckGo, Yahoo and ChatGPT search.
+
+### Get listed
+
+- [ ] **Hack Club's hackathon list.** It's free, made for high school hackathons, and emails students
+      nearby. Submit GrandHacks at https://dash.hackathons.hackclub.com/hackathons/submissions/new, then
+      check that it shows up on https://hackathons.hackclub.com.

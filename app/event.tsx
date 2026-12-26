@@ -12,6 +12,7 @@ import { Parents } from "./sections/parents";
 import { Prizes } from "./sections/prizes";
 import { Schedule } from "./sections/schedule";
 import { Sponsors } from "./sections/sponsors";
+import { Team } from "./sections/team";
 import { Tracks } from "./sections/tracks";
 import {
   bar,
@@ -22,6 +23,7 @@ import {
   panels,
   parents,
   sections,
+  team,
   type Panel,
   type Story,
   type Tell,
@@ -44,11 +46,16 @@ function Brand({ expanded = false }: { expanded?: boolean }) {
     </>
   );
 }
-// The bar, the overlays and the footer, around either page: the event itself, or /parents.
-export default function Event({ page = "home" }: { page?: "home" | "parents" }) {
+// The pages besides the event itself. `id` is also the id of the section that fills the page.
+const others = [
+  { id: "parents", href: "/parents/", ...parents },
+  { id: "team", href: "/about/", ...team },
+];
+// The bar, the overlays and the footer, around every page: the event itself, /parents or /about.
+export default function Event({ page = "home" }: { page?: "home" | "parents" | "team" }) {
   const home = page === "home";
   const [modal, setModal] = useState<Modal>(null),
-    [at, setAt] = useState(home ? { id: "top", tone: "hero" } : { id: "", tone: "fog" }),
+    [at, setAt] = useState(home ? { id: "top", tone: "hero" } : { id: "", tone: page === "team" ? "night" : "fog" }),
     [story, setStory] = useState<Story>(firstStory),
     [picks, setPicks] = useState<string[]>([]),
     // What's been typed into each form, kept while the page is open so closing one loses nothing.
@@ -184,23 +191,25 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" }) 
         </a>
       );
     }),
-    <a
-      key="parents"
-      href="/parents/"
-      aria-current={home ? undefined : "page"}
-      onClick={(e) => {
-        if (home) {
-          if (menu) leave(e);
-          return;
-        }
-        if (modified(e)) return;
-        e.preventDefault();
-        if (menu) close(() => go("parents"));
-        else go("parents");
-      }}
-    >
-      {parents.nav}
-    </a>,
+    ...others.map(({ id, href, nav: label }) => (
+      <a
+        key={id}
+        href={href}
+        aria-current={page === id ? "page" : undefined}
+        onClick={(e) => {
+          if (page !== id) {
+            if (menu) leave(e);
+            return;
+          }
+          if (modified(e)) return;
+          e.preventDefault();
+          if (menu) close(() => go(id));
+          else go(id);
+        }}
+      >
+        {label}
+      </a>
+    )),
   ];
   const isMenu = modal === "menu",
     panel = modal && modal !== "menu" ? modal : null,
@@ -208,8 +217,8 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" }) 
     past = at.tone !== "hero";
   return (
     <>
-      <a className="skip" href={home ? "#about" : "#parents"}>
-        {home ? overlay.skip : parents.skip}
+      <a className="skip" href={home ? "#about" : "#" + page}>
+        {others.find((o) => o.id === page)?.skip ?? overlay.skip}
       </a>
       <header className={past ? "compact" : ""} data-tone={at.tone}>
         {home ? (
@@ -255,8 +264,10 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" }) 
             <Judges open={open} />
             <FAQ open={open} />
           </>
-        ) : (
+        ) : page === "parents" ? (
           <Parents open={open} />
+        ) : (
+          <Team open={open} />
         )}
       </main>
       <footer className="finale" data-tone="deep">

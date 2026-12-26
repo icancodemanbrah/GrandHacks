@@ -148,13 +148,13 @@ export function Parents({ open }: { open: (panel: Panel) => void }) {
 
         <div className="parentsGlance">
           <div className="poster">
-            <picture aria-hidden="true">
+            <picture>
               <source media="(min-width: 601px) and (max-width: 1100px)" srcSet="/media/bridge-gold.webp" />
-              <img src="/media/bridge-gold-tall.webp" alt="" />
+              <img src="/media/bridge-gold-tall.webp" alt="Painting of the Golden Gate Bridge and San Francisco at sunset" />
             </picture>
             <picture className="posterNight" aria-hidden="true">
               <source media="(min-width: 601px) and (max-width: 1100px)" srcSet="/media/bridge-night.webp" />
-              <img src="/media/bridge-night-tall.webp" alt="" />
+              <img src="/media/bridge-night-tall.webp" alt="Painting of the Golden Gate Bridge and San Francisco at night" />
             </picture>
             <dl>
               {parents.facts.map((f, i) => (

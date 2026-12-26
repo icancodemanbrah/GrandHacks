@@ -69,7 +69,7 @@ export function Schedule() {
             {(["afternoon", "morning", "sunset", "night"] as const).map((period) => (
               <picture key={period} className={`city-${period}`} style={{ opacity: period === "afternoon" ? 1 : light[period] }}>
                 <source media="(max-aspect-ratio: 4/5)" srcSet={`/media/chinatown/${period}-portrait.webp`} />
-                <img src={`/media/chinatown/${period}.webp`} alt="" loading="lazy" decoding="async" />
+                <img src={`/media/chinatown/${period}.webp`} alt={schedule.scene(period)} loading="lazy" decoding="async" />
               </picture>
             ))}
             <CityMotion time={time} light={light} paused={paused} />

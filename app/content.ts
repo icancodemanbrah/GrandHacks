@@ -143,6 +143,9 @@ export const stamps: Stamp[] = [
 
 // Headings are [before, accent word, after]; the middle word is set in the accent serif.
 export const schedule = {
+  // describes each painting, for search engines
+  scene: (period: string) =>
+    `Painting of a San Francisco street ${period === "night" || period === "sunset" ? "at" : "in the"} ${period}, looking toward the Transamerica Pyramid`,
   title: ["You stay the ", "night", "."],
   care: "Sleeping arrangements and the overnight supervision plan get published before the event.",
   careLink: "For parents",
@@ -652,6 +655,37 @@ export const parents = {
   judge: "Apply to judge",
   back: "Back to the event",
   skip: "Skip to the parents’ guide",
+};
+
+/* ---------- About us ---------- */
+// The organizers, A to Z by first name. Add `role` (a few words, like "Sponsorships") and it takes
+// the place of the grey bar under their name.
+export type Organizer = { first: string; last: string; linkedin: string; role?: string };
+
+export const organizers: Organizer[] = [
+  { first: "Arnav", last: "Lal", linkedin: "https://www.linkedin.com/in/arnav-lal/" },
+  { first: "Chase", last: "C.", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },
+  { first: "Dillon", last: "Nagar", linkedin: "https://www.linkedin.com/in/dillonnagar/" },
+  { first: "Hamza", last: "Wadera", linkedin: "https://www.linkedin.com/in/hamza-wadera-9439702a0/" },
+  { first: "Rishith", last: "Chennupati", linkedin: "https://www.linkedin.com/in/rishithc/" },
+  { first: "Rishith", last: "Karnati", linkedin: "https://www.linkedin.com/in/rishithkarnati/" },
+  { first: "Varun", last: "Chilukuri", linkedin: "https://www.linkedin.com/in/varunchilukuri26/" },
+];
+
+export const team = {
+  // "About" in the bar is already the home page's section
+  nav: "Team",
+  title: ["About ", "us", ""],
+  intro: "These are some of the people organizing GrandHacks.",
+  storyTitle: "Our story",
+  // a short paragraph; until it's written, grey bars stand in for it
+  story: "",
+  soon: "We’re still writing this part. Roles are on the way too.",
+  contactTitle: "Email us",
+  form: "Or send a message here",
+  // read after "LinkedIn", for screen readers
+  newTab: " profile, opens in a new tab",
+  skip: "Skip to the team",
 };
 
 /* ---------- Overlays ---------- */
