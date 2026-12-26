@@ -659,19 +659,21 @@ export const parents = {
 };
 
 /* ---------- About us ---------- */
-// The organizers, A to Z by first name. Add `role` (a few words, like "Sponsorships") and it takes
-// the place of the grey bar under their name. Without a `linkedin`, the tag isn't a link.
+// The organizers. The first five are on screen when the page opens and the rest appear on the way
+// down; the page says they're in no particular order. Add `role` (a few words, like "Sponsorships")
+// and it takes the place of the grey bar under their name. Without a `linkedin`, the tag isn't a link.
 export type Organizer = { first: string; last?: string; linkedin?: string; role?: string };
 
 export const organizers: Organizer[] = [
-  { first: "Aadi" },
-  { first: "Alexander", last: "Cameron" },
-  { first: "Arnav", last: "Lal", linkedin: "https://www.linkedin.com/in/arnav-lal/" },
-  { first: "Chase", last: "Cloney", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },
-  { first: "Dillon", last: "Nagar", linkedin: "https://www.linkedin.com/in/dillonnagar/" },
   { first: "Hamza", last: "Wadera", linkedin: "https://www.linkedin.com/in/hamza-wadera-9439702a0/" },
   { first: "Rishith", last: "Chennupati", linkedin: "https://www.linkedin.com/in/rishithc/" },
   { first: "Rishith", last: "Karnati", linkedin: "https://www.linkedin.com/in/rishithkarnati/" },
+  { first: "Arnav", last: "Lal", linkedin: "https://www.linkedin.com/in/arnav-lal/" },
+  { first: "Dillon", last: "Nagar", linkedin: "https://www.linkedin.com/in/dillonnagar/" },
+  { first: "Aadi" },
+  { first: "Alexander", last: "Cameron" },
+  { first: "Chase", last: "Cloney", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },
+  { first: "Prayag" },
   { first: "Varun", last: "Chilukuri", linkedin: "https://www.linkedin.com/in/varunchilukuri26/" },
 ];
 
@@ -679,7 +681,10 @@ export const team = {
   // "About" in the bar is already the home page's section
   nav: "Team",
   title: ["About ", "us", ""],
-  intro: "These are some of the people organizing GrandHacks.",
+  intro: "These are some of the people organizing GrandHacks, in no particular order.",
+  backed: "Fiscally sponsored by The Hack Foundation, a 501(c)(3) nonprofit",
+  // the blank tag at the end
+  you: { first: "Your", last: "name", line: "June 12–13", cta: "Register free" },
   storyTitle: "Our story",
   // a short paragraph; until it's written, grey bars stand in for it
   story: "",
