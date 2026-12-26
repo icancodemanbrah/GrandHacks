@@ -26,7 +26,7 @@ export function portalSetup(): Setup | null {
     secret.length < SHORTEST_SECRET && `PORTAL_SECRET (${SHORTEST_SECRET}+ characters)`,
   ].filter(Boolean);
   if (missing.length) {
-    if (!warned) console.error("The portal isn't set up. It needs " + missing.join(", ") + ". See SETUP-FORMS.md.");
+    if (!warned) console.error("The portal isn't set up. It needs " + missing.join(", ") + ". See docs/SETUP-FORMS.md.");
     warned = true;
     return null;
   }

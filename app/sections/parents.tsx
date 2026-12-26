@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Accent } from "../components/accent";
 import { Pixel } from "../components/pixel";
-import { parents, parentTopics, type Panel } from "../content";
+import { Skeleton } from "../components/skeleton";
+import { email, links, parents, parentTopics, type Panel } from "../content";
 import "./parents.css";
 
 // What the questions and the search box are compared in: lowercase, without accents.
@@ -34,10 +35,12 @@ const hay = new Map(
   parentTopics.flatMap((t) =>
     t.asks.map((a): [string, string] => [
       a.id,
-      " " + fold([t.title, a.q, a.a, ...(a.list ?? []), a.keys ?? ""].join(" ")).replace(/[^\p{L}\p{N}]+/gu, " "),
+      " " + fold([t.title, a.q, a.a, a.settled ?? "", ...(a.list ?? []), a.keys ?? ""].join(" ")).replace(/[^\p{L}\p{N}]+/gu, " "),
     ]),
   ),
 );
+
+const settled = new Set(parentTopics.flatMap((t) => t.asks.filter((a) => a.settled).map((a) => a.id)));
 
 // The question, with each word that a searched word starts marked.
 function marked(text: string, terms: string[]) {
@@ -106,6 +109,20 @@ export function Parents({ open }: { open: (panel: Panel) => void }) {
       });
   };
 
+  // From the list of what's still being settled to the answer about it, whatever the filters were.
+  const reveal = (id: string) => {
+    setTopic("");
+    setQuery("");
+    setShown(id);
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({
+        block: "center",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+      document.getElementById(id + "-q")?.focus({ preventScroll: true });
+    });
+  };
+
   // Up and down (and Home and End) move between the questions, as in any accordion.
   const step = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
@@ -153,12 +170,32 @@ export function Parents({ open }: { open: (panel: Panel) => void }) {
                       </strong>
                     )}
                     <span>{f.line}</span>
+                    {f.pending && <Skeleton lines={1} />}
                   </dd>
                 </div>
               ))}
             </dl>
           </div>
-          <p className="parentsPending">{parents.pending}</p>
+          <div className="parentsPending">
+            <p>{parents.settling.every((s) => settled.has(s.ask)) ? parents.allSettled : parents.pending}</p>
+            <ul>
+              {parents.settling.map((s) => (
+                <li key={s.ask}>
+                  <button type="button" onClick={() => reveal(s.ask)}>
+                    <span>{s.label}</span>
+                    {settled.has(s.ask) ? (
+                      <b>{parents.settled}</b>
+                    ) : (
+                      <>
+                        <Skeleton lines={1} />
+                        <span className="srOnly">{parents.soon}</span>
+                      </>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="parentsGuide" ref={guide}>
@@ -269,14 +306,26 @@ export function Parents({ open }: { open: (panel: Panel) => void }) {
                                 ))}
                               </ul>
                             )}
-                            {a.tbc && (
-                              <p className="parentsTbc">
-                                <b>{parents.tbc}</b> {a.tbc}
-                              </p>
+                            {a.settled ? (
+                              <p className="parentsSettled">{a.settled}</p>
+                            ) : (
+                              a.tbc && (
+                                <div className="parentsTbc">
+                                  <p>
+                                    <b>{parents.tbc}</b> {a.tbc}
+                                  </p>
+                                  <Skeleton />
+                                </div>
+                              )
                             )}
                             {a.ask && (
                               <button type="button" className="textLink" onClick={() => open("Contact")}>
                                 {parents.contact}
+                              </button>
+                            )}
+                            {a.judge && (
+                              <button type="button" className="textLink" onClick={() => open("Judging")}>
+                                {parents.judge}
                               </button>
                             )}
                           </div>
@@ -322,6 +371,17 @@ export function Parents({ open }: { open: (panel: Panel) => void }) {
               {parents.back}
             </a>
           </p>
+          <a className="textLink parentsEmail" href={links.contact}>
+            {email}
+          </a>
+        </div>
+
+        <div className="parentsJudge">
+          <h2 className="subhead">{parents.judgeTitle}</h2>
+          <p className="text">{parents.judgeText}</p>
+          <button type="button" className="btn" onClick={() => open("Judging")}>
+            {parents.judge} <span aria-hidden="true">→</span>
+          </button>
         </div>
       </div>
     </section>

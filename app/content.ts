@@ -4,11 +4,18 @@
 export const links = {
   register: "https://luma.com/g2ki3p8k", // Luma event page
   // "Contact us" and "Reach out to sponsor" always open the site's own forms, whose messages go to /portal.
-  contact: "", // mailto:, shown as "Email us" on the Contact form once it's live
+  contact: "mailto:team@grandhacks.org", // the main contact address, shown as "Email us" on the Contact form
   rules: "",
   discord: "",
   instagram: "",
 };
+
+export const email = links.contact.replace("mailto:", "");
+
+// Fill this in once the venue is confirmed. The parents' poster, "When and where is it?" and what
+// Google reads about the event all update from here.
+export const venue = { name: "", street: "", zip: "" };
+const venueLine = venue.name && [venue.name, venue.street, "San Francisco"].filter(Boolean).join(", ");
 
 export const sections = ["About", "Tracks", "Schedule", "Sponsors", "FAQ"];
 
@@ -180,12 +187,12 @@ export const awards: Award[] = [
 export type Tier = { name: string; price: string; perk: string; spots: number };
 
 export const tiers = [
-  { name: "Grand Partner", price: "$5K", perk: "“GrandHacks, presented by you”", spots: 1 },
+  { name: "Grand Partner / Venue Sponsor", price: "$5K or venue", perk: "“GrandHacks, presented by you”", spots: 1 },
   { name: "Golden Gate", price: "$3K", perk: "A judge’s seat and your own named prize", spots: 2 },
   { name: "Cable Car", price: "$1.5K", perk: "A table at the event and your logo on the shirt", spots: 3 },
   { name: "Commuter", price: "$500", perk: "Your logo on the site and swag and stickers for hackers", spots: 4 },
   // in-kind partners, who give things instead of cash; the benefits are worked out with each one
-  { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits, swag or space instead of cash", spots: 3 },
+  { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits or swag instead of cash", spots: 3 },
 ] as const satisfies readonly Tier[];
 
 // Add a sponsor once they've signed. `tier` is one of the tier names above (a typo fails the build), `logo` a small image in
@@ -260,17 +267,20 @@ export const questions = {
 /* ---------- For parents (/parents) ---------- */
 // The questions families ask, by topic. An answer gives what's confirmed, what's usual at overnight
 // hackathons (and says that it's usual), and what a family can do about it now. `tbc` is the part the
-// organizers haven't settled: shorten or delete it, and firm up the answer, once they have.
+// organizers haven't settled, which shows with placeholder bars under it. Once it is settled, write
+// it in `settled`: that replaces the bars. Then check that the answer above it still reads right.
 // `id` is the answer's own link (/parents/#sleeping), `list` sets points under the answer, `keys` are
-// extra words the search box matches, and `ask` ends the answer with a Contact us button.
+// extra words the search box matches, and `ask` ends the answer with a Contact us button (`judge`, with Apply to judge).
 export type ParentAsk = {
   id: string;
   q: string;
   a: string;
   list?: string[];
   tbc?: string;
+  settled?: string;
   keys?: string;
   ask?: boolean;
+  judge?: boolean;
 };
 export type ParentTopic = {
   id: string;
@@ -327,6 +337,7 @@ export const parentTopics: ParentTopic[] = [
         q: "When and where is it?",
         a: "In San Francisco, from 8:30 AM on Saturday, June 12 to 1 PM on Sunday, June 13, 2027. You can plan around those times now: be in the city for check-in on Saturday morning, and back for pickup when the awards finish on Sunday afternoon.",
         tbc: "the exact venue and its address.",
+        settled: venueLine && `The venue is ${venueLine}.`,
         keys: "date dates day days time times long length hours venue location address place san francisco sf june weekend saturday sunday",
       },
     ],
@@ -578,9 +589,16 @@ export const parentTopics: ParentTopic[] = [
       {
         id: "contacting-the-organizers",
         q: "How do I contact the organizers?",
-        a: "Use Contact us, here or at the end of this page, to send the organizers a message. Choose whether you’d like a reply by email, phone or text, or somewhere else. If it’s about a particular child, mention their grade, so we can give you a useful answer the first time.",
+        a: "Email team@grandhacks.org, or use Contact us, here or at the end of this page, to send the organizers a message. Choose whether you’d like a reply by email, phone or text, or somewhere else. If it’s about a particular child, mention their grade, so we can give you a useful answer the first time.",
         keys: "contact email organizer organizers organiser organisers question questions help reach talk",
         ask: true,
+      },
+      {
+        id: "judging",
+        q: "Can I be a judge?",
+        a: "Yes, please apply. We’re always open to new judges, and parents are welcome. Judging is on Sunday, June 13, from 10 AM to 12:30 PM. Tell us what you do and whether your child is taking part, and the organizers will get back to you.",
+        keys: "judge judges judging volunteer volunteering involved help apply application mentor",
+        judge: true,
       },
     ],
   },
@@ -594,14 +612,23 @@ export const parents = {
   why: "It runs from 8:30 AM on Saturday, June 12 to 1 PM on Sunday, June 13, 2027. Students get 24 hours to build a project from scratch, on their own or in a team of up to five, then show it to the judges. No experience is needed. It’s a weekend of learning by doing, and they go home with something they made.",
   facts: [
     { label: "When", value: "June 12–13, 2027", line: "8:30 AM Saturday to 1 PM Sunday" },
-    // TBC: the venue.
-    { label: "Where", value: "San Francisco", line: "Venue announced soon" },
+    { label: "Where", value: "San Francisco", line: venueLine || "Venue announced soon", pending: !venueLine },
     { label: "Who", value: "Middle & high schoolers", line: "No experience needed" },
     { label: "Cost", value: "Free", line: links.register ? "Registration is open on Luma" : "Registration opens on Luma" },
   ],
   // on the poster
   poster: ["June", "12–13"],
-  pending: "Still being settled: the venue, supervision, menu and sleeping arrangements. Every family will hear before the event.",
+  // each opens the question that has the details, and is ticked off once that question has `settled`
+  pending: "Still being settled. Every family will hear before the event.",
+  allSettled: "The details, now settled",
+  settling: [
+    { label: "Venue", ask: "when-and-where" },
+    { label: "Supervision", ask: "supervision" },
+    { label: "Menu", ask: "meals" },
+    { label: "Sleeping", ask: "sleeping" },
+  ],
+  soon: "Coming soon",
+  settled: "Settled",
   // before an answer's `tbc`
   tbc: "Still being settled:",
   search: "Search the questions",
@@ -620,6 +647,9 @@ export const parents = {
   contactTitle: "Still have a question?",
   contactText: "Ask the organizers directly about supervision, health, getting there or anything else.",
   contact: "Contact us",
+  judgeTitle: "Want to be a judge?",
+  judgeText: "We’re always open to new judges, parents included. Spend Sunday morning seeing what students built overnight, and help pick the winners.",
+  judge: "Apply to judge",
   back: "Back to the event",
   skip: "Skip to the parents’ guide",
 };
@@ -724,6 +754,7 @@ export const footerRows: { label: string; status: string; href?: string; link?: 
   // the calendar reminder, which the Register buttons skip now that they go straight to Luma
   { label: "Calendar", status: "Add to calendar", href: "/grandhacks.ics", link: "Add to calendar" },
   { label: "Contact", status: "Contact us", panel: "Contact" },
+  { label: "Email", status: "Not live yet", href: links.contact, link: email },
   { label: "Rules & policies", status: "Published before the event", href: links.rules },
   { label: "Discord", status: "Not live yet", href: links.discord },
   { label: "Instagram", status: "Not live yet", href: links.instagram },
@@ -762,7 +793,7 @@ export const portal = {
   signOutFailed: "You’re still signed in: the site couldn’t be reached. Try again.",
   setup: {
     title: "Not set up yet",
-    text: "The portal needs Upstash Redis, PORTAL_PASSCODE and PORTAL_SECRET. SETUP-FORMS.md in the site’s repository explains how to add them.",
+    text: "The portal needs Upstash Redis, PORTAL_PASSCODE and PORTAL_SECRET. docs/SETUP-FORMS.md in the site’s repository explains how to add them.",
   },
   trouble: {
     title: "Something went wrong",
