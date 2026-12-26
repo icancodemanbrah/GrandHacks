@@ -257,7 +257,7 @@ export const sponsors = {
 };
 
 /* ---------- Judges ---------- */
-// Add a judge once they've confirmed. `photo` is a square image in public/judges/ (about 160 × 160),
+// Add a judge once they've confirmed. `photo` is a square image in public/judges/ (about 320 × 320),
 // `line` is half a sentence, and `linkedin` is their full profile URL. The card links there.
 //   { name: "Ada Lovelace", line: "Engineer at Analytical Engines", photo: "/judges/ada.jpg", linkedin: "https://www.linkedin.com/in/…" },
 export type Judge = { name: string; line: string; photo: string; linkedin: string };
@@ -271,6 +271,8 @@ export const judges = {
   // how many open spots show while fewer judges than that are announced
   spots: 3,
   soon: "Judge announced soon",
+  // on the plate at the empty seat
+  seat: "Open seat",
   ask: "Want to judge student projects?",
   cta: "Apply to judge",
   // read after the judge's name and line, for screen readers

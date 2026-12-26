@@ -1,121 +1,266 @@
-/* Kept short on purpose: a heading, then one row of small cards that ends with the ask to judge. */
+/* The judges' table: people behind name plates, and the ask to judge on the front of it. */
 .judges {
-  padding-bottom: clamp(64px, 10svh, 112px);
+  --px: 10px; /* one pixel of the pixel people, whole so they stay even */
+  --top: 34px; /* how deep the tabletop is */
+  /* the open seat while nobody's in it */
+  --chair: var(--gold);
+  --seam: var(--deep);
+  --plate: var(--sky);
+  --plate-ink: var(--pale);
+  --sunk: 100%;
+  --nudge: 0px;
+  isolation: isolate;
+  padding-bottom: 0;
 }
 .judgesText {
   margin-top: 18px;
 }
-.judgeCards {
+/* How many seats go across: `--wide` from judges.tsx, four on a tablet, two on a phone. Every seat has
+   two rows, the person and the plate, shared across the row so the plates all come out the same height. */
+.judgeSeats {
+  --across: var(--wide);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 12px;
-  margin: clamp(32px, 5svh, 56px) 0 0;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.judgeCard,
-.judgeSpot,
-.judgeAsk {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  height: 100%;
-  padding: 12px 16px 12px 12px;
-  border-radius: 14px;
-  text-align: left;
+.judgeSeats li {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  padding: clamp(36px, 6svh, 60px) clamp(5px, 0.8vw, 12px) 12px;
 }
-.judgeCard {
-  background: var(--cream);
-  color: var(--ink);
+/* The tabletop. Each seat draws the whole width of it, so a row that isn't full still has a table. */
+.judgeSeats li:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -100vw 0;
+  height: var(--top);
+  border-bottom: 4px solid #6b9ba3;
+  background: linear-gradient(#2b6472, #417b88);
+}
+.judgeSeat {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  justify-items: center;
+}
+.judgeFigure,
+.judgeSeat img {
+  display: block;
+  align-self: end;
+  width: calc(14 * var(--px));
+  height: calc(13 * var(--px));
+}
+.judgeSeat img {
+  object-fit: cover;
+  border-radius: 999px 999px 0 0;
+  background: var(--fog);
   transition: translate 0.2s;
 }
-.judgeCard:hover {
-  translate: 0 -2px;
+.tone-h {
+  fill: #123640;
 }
-.judgeCard img,
-.judgeFace {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+.tone-f {
+  fill: #6b9ba3;
 }
-.judgeCard img {
-  object-fit: cover;
-  background: var(--fog);
+.tone-n {
+  fill: #528591;
 }
-.judgeCard > span,
-.judgeAsk > span:last-child {
+.tone-b {
+  fill: #3a7381;
+}
+/* a folded card, leaning back a little */
+.judgePlate {
+  position: relative;
+  isolation: isolate;
   display: grid;
+  align-content: center;
   gap: 2px;
+  width: 100%;
+  max-width: 250px;
   min-width: 0;
-  line-height: 1.3;
+  min-height: 58px;
+  margin-top: -6px;
+  padding: 14px 12px 10px;
+  color: var(--ink);
+  font-size: 0.92em;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
-.judgeCard strong,
-.judgeAsk strong {
+.judgePlate:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 5px;
+  background: var(--cream);
+  box-shadow: 0 9px 10px -4px rgb(20 16 11 / 0.45);
+  transform: perspective(300px) rotateX(9deg);
+  transform-origin: 50% 100%;
+}
+.judgePlate strong {
   font-weight: 600;
 }
 .judgeLine {
-  font-size: 0.84em;
-  opacity: 0.78;
+  font-size: 0.88em;
+  font-weight: 400;
 }
-/* an open spot: the same size as a card, drawn in dashes */
-.judgeSpot {
-  border: 1.5px dashed rgb(251 244 230 / 0.45);
-  font-size: 0.84em;
-  font-weight: 600;
-  color: rgb(251 244 230 / 0.78);
+.judgeSpot .judgePlate {
+  color: rgb(20 16 11 / 0.72);
 }
-.judgeFace {
+a.judgeSeat:hover img {
+  translate: 0 -4px;
+}
+a.judgeSeat:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* ---------- The open seat ---------- */
+.judgeChair {
+  position: relative;
+  align-self: end;
+  overflow: hidden;
+}
+.judgeChair .tone-h {
+  fill: var(--chair);
+}
+.judgeChair .tone-b {
+  fill: var(--seam);
+}
+.judgeOpen .judgePlate {
+  color: var(--plate-ink);
+}
+.judgeOpen .judgePlate:before {
+  border: 1.5px dashed var(--gold);
+  background: var(--plate);
+}
+.judgeYou {
+  position: absolute;
+  inset: 0;
+  translate: 0 var(--sunk);
+  transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.judgeYou .tone-h {
+  fill: var(--ink);
+}
+.judgeYou .tone-f {
+  fill: var(--pale);
+}
+.judgeYou .tone-n {
+  fill: #dcb768;
+}
+.judgeYou .tone-b {
+  fill: var(--gold);
+}
+/* Reach for the button and someone takes the seat. Hover is kept to a mouse, because a touch screen
+   would leave them sitting there after the form closes. */
+.judges:has(.judgesCta:focus-visible) {
+  --chair: var(--deep);
+  --seam: #7d5715;
+  --plate: var(--gold);
+  --plate-ink: var(--ink);
+  --sunk: 0%;
+  --nudge: 4px;
+}
+@media (hover: hover) {
+  .judges:has(.judgesCta:hover) {
+    --chair: var(--deep);
+    --seam: #7d5715;
+    --plate: var(--gold);
+    --plate-ink: var(--ink);
+    --sunk: 0%;
+    --nudge: 4px;
+  }
+}
+
+/* ---------- The front of the table, in a pleated cloth ---------- */
+.judgesTable {
+  padding-block: clamp(36px, 5.5svh, 56px);
   background:
-    radial-gradient(circle at 50% 38%, rgb(251 244 230 / 0.28) 0 17%, transparent 18%),
-    radial-gradient(ellipse 34% 26% at 50% 88%, rgb(251 244 230 / 0.28) 0 99%, transparent 100%),
-    rgb(251 244 230 / 0.08);
+    linear-gradient(rgb(20 16 11 / 0.36), transparent 22px),
+    repeating-linear-gradient(
+      90deg,
+      rgb(20 16 11 / 0.13),
+      transparent 20px 44px,
+      rgb(251 244 230 / 0.035) 60px,
+      rgb(20 16 11 / 0.13) 72px
+    ),
+    var(--deep-sky);
 }
-/* the ask: the next card in the row, in gold */
-.judgeAsk {
-  background: var(--gold);
-  color: var(--ink);
-  transition: background-color 0.15s;
+.judgesAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px var(--gap);
 }
-.judgeAsk:hover {
-  background: var(--pale);
+.judgesCta {
+  gap: 14px;
+  min-height: 68px;
+  padding: 0 36px;
+  font-size: clamp(19px, 1.5vw, 23px);
+  box-shadow: 0 12px 30px -14px rgb(20 16 11 / 0.6);
 }
-.judgeAsk strong span {
-  display: inline-block;
+.judgesCta span {
+  translate: var(--nudge) 0;
   transition: translate 0.2s;
 }
-.judgeAsk:hover strong span,
-.judgeAsk:focus-visible strong span {
-  translate: 4px 0;
-}
-.judgePlus {
-  display: grid;
-  place-items: center;
-  background: rgb(20 16 11 / 0.1);
-}
-.judgePlus svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-/* the ink outline these cards would draw is too faint on the sky */
-.judgeCard:focus-visible,
-.judgeAsk:focus-visible {
+/* the ink outline these would draw is too faint on the sky */
+.judgesCta:focus-visible,
+a.judgeSeat:focus-visible {
   outline-color: var(--cream);
 }
-@media (prefers-reduced-motion: reduce) {
-  .judgeCard:hover,
-  .judgeAsk:hover strong span {
-    translate: none;
+@media (max-width: 1100px) {
+  .judges {
+    --px: 9px;
+  }
+  .judgeSeats {
+    --across: 4;
+  }
+}
+/* an open seat with a row to itself goes in the middle of it */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .judgeOpen:nth-child(4n + 1) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 25%;
+  }
+}
+@media (max-width: 720px) {
+  .judges {
+    --px: 8px;
+  }
+  .judgeSeats {
+    --across: 2;
+  }
+  /* on a phone one unannounced judge says enough */
+  .judgeSpot ~ .judgeSpot {
+    display: none;
+  }
+  /* counted without the hidden ones */
+  .judgeOpen:nth-child(odd of :not(.judgeSpot ~ .judgeSpot)) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 50%;
   }
 }
 @media (max-width: 560px) {
-  /* on a phone one open spot says enough */
-  .judgeSpot ~ .judgeSpot {
-    display: none;
+  .judgesCta {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.judgeSeat:hover img,
+  .judgesCta span {
+    translate: none;
   }
 }
