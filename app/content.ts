@@ -683,8 +683,6 @@ export const team = {
   title: ["About ", "us", ""],
   intro: "These are some of the people organizing GrandHacks, in no particular order.",
   backed: "Fiscally sponsored by The Hack Foundation, a 501(c)(3) nonprofit",
-  // the blank tag at the end
-  you: { first: "Your", last: "name", line: "June 12–13", cta: "Register free" },
   storyTitle: "Our story",
   // a short paragraph; until it's written, grey bars stand in for it
   story: "",

@@ -12,7 +12,7 @@ import { Parents } from "./sections/parents";
 import { Prizes } from "./sections/prizes";
 import { Schedule } from "./sections/schedule";
 import { Sponsors } from "./sections/sponsors";
-import { Team, type Look } from "./sections/team";
+import { Team } from "./sections/team";
 import { Tracks } from "./sections/tracks";
 import {
   bar,
@@ -52,7 +52,7 @@ const others = [
   { id: "team", href: "/about/", ...team },
 ];
 // The bar, the overlays and the footer, around every page: the event itself, /parents or /about.
-export default function Event({ page = "home", look = "spans" }: { page?: "home" | "parents" | "team"; look?: Look }) {
+export default function Event({ page = "home" }: { page?: "home" | "parents" | "team" }) {
   const home = page === "home";
   const [modal, setModal] = useState<Modal>(null),
     [at, setAt] = useState(home ? { id: "top", tone: "hero" } : { id: "", tone: page === "team" ? "night" : "fog" }),
@@ -267,7 +267,7 @@ export default function Event({ page = "home", look = "spans" }: { page?: "home"
         ) : page === "parents" ? (
           <Parents open={open} />
         ) : (
-          <Team look={look} open={open} />
+          <Team open={open} />
         )}
       </main>
       <footer className="finale" data-tone="deep">

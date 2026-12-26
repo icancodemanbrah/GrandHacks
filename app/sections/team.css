@@ -59,9 +59,9 @@
 }
 .teamBridge ul {
   display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  /* half a tag each, so the low tags sit between the high ones */
+  grid-template-columns: repeat(11, minmax(0, 1fr));
   align-items: start;
-  gap: clamp(12px, 2vw, 36px);
   margin: 0;
   padding: var(--deck) 0 0;
   list-style: none;
@@ -72,7 +72,10 @@
   --dip: calc(4 * var(--x) * (1 - var(--x)) * var(--sag));
   --fall: calc(var(--drop) * clamp(40px, 5vw, 84px));
   position: relative;
+  grid-column: calc(var(--col) + 1) / span 2;
+  grid-row: 1;
   margin-top: var(--fall);
+  padding-inline: clamp(6px, 0.9vw, 16px);
 }
 /* its string, from the cable down to the hole in the tag */
 .teamBridge li:before {
@@ -157,16 +160,6 @@
 a.teamTag:hover .teamCard {
   background: var(--gold);
 }
-/* the blank one: the night shows through until someone's on it */
-.teamYou .teamWindow {
-  background: rgb(232 180 74 / 0.16);
-}
-.teamYou .teamCard {
-  background: var(--gold);
-}
-.teamYou:hover .teamCard {
-  background: var(--pale);
-}
 /* the sun comes up in a tag once it's been seen */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .teamSunset {
@@ -178,83 +171,13 @@ a.teamTag:hover .teamCard {
   }
 }
 
-/* ---------- 1. Two spans ---------- */
-.teamSpans .teamBridge + .teamBridge {
-  margin-top: clamp(40px, 9svh, 90px);
-}
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .teamSpans .teamBridge + .teamBridge li {
-    opacity: 0;
-    transition: opacity 0.7s calc(var(--late) * 0.13s);
-  }
-  .teamSpans .teamBridge + .teamBridge li[data-seen] {
-    opacity: 1;
-  }
-}
-
-/* ---------- 2. Walk the bridge ---------- */
-.teamWalk {
-  --w: clamp(150px, 19.4vw, 380px);
-  padding: 0;
-  height: calc(100svh + var(--w) * var(--n) - 100vw);
-}
-.teamWalkView {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  padding-top: clamp(76px, 10svh, 110px);
-}
-.teamWalk .teamBridge {
-  --sag: clamp(50px, 10svh, 120px);
-  position: relative;
-  left: var(--slide, 0px);
-  width: calc(var(--w) * var(--n));
-  margin-top: 12px;
-}
-.teamWalk .teamBridge > svg {
-  inset: 0 0 auto;
-  width: 100%;
-}
-.teamWalk .teamBridge ul {
-  gap: 0;
-}
-.teamWalk .teamBridge li {
-  --fall: calc(var(--drop) * 6svh);
-  padding-inline: calc(var(--w) * 0.06);
-}
-@media (max-width: 720px) {
-  .teamWalk {
-    --w: 46vw;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .teamWalk,
-  .teamWalkView {
-    height: auto;
-    min-height: 100svh;
-  }
-  .teamWalkView {
-    overflow-x: auto;
-    padding-bottom: 80px;
-  }
-}
-
-/* ---------- 3. Fog ---------- */
-.teamFog .teamBridge ul {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 0;
-}
-.teamFog .teamBridge li {
-  grid-column: calc(var(--col) + 1) / span 2;
-  grid-row: 1;
-  padding-inline: clamp(6px, 0.9vw, 16px);
-}
-.teamFog .teamBridge li[data-low] {
+/* ---------- The low tags, in the fog ---------- */
+.teamBridge li[data-low] {
   grid-row: 2;
   margin-top: calc(var(--fall) - 12px);
 }
 /* the long strings run down between the higher tags, behind everything */
-.teamFog .teamBridge li[data-low]:before {
+.teamBridge li[data-low]:before {
   height: 31px;
 }
 .teamLong {
@@ -287,44 +210,39 @@ a.teamTag:hover .teamCard {
     opacity: 1;
   }
   /* the sunset glows through the fog */
-  .teamFog [data-low] .teamSunset {
+  [data-low] .teamSunset {
     opacity: 1;
   }
 }
 
-/* Too narrow for one row: the tags wrap two or three across, each row on a straight stretch of cable. */
+/* Too narrow for one row: the tags wrap two across, each row on a straight stretch of cable. */
 @media (max-width: 860px) {
-  .teamSpans .teamBridge,
-  .teamFog .teamBridge {
+  .teamBridge {
     --deck: 40px;
     --sag: 0px;
     margin-top: 32px;
   }
-  .teamSpans .teamBridge > svg,
-  .teamFog .teamBridge > svg,
+  .teamBridge > svg,
   .teamLong {
     display: none;
   }
-  .teamSpans .teamBridge ul,
-  .teamFog .teamBridge ul {
+  .teamBridge ul {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 64px 14px;
   }
-  .teamSpans .teamBridge li,
-  .teamFog .teamBridge li,
-  .teamFog .teamBridge li[data-low] {
+  .teamBridge li,
+  .teamBridge li[data-low] {
     --fall: calc(var(--drop) * 40px);
     width: calc((100% - 14px) / 2);
     margin-top: var(--fall);
     padding-inline: 0;
   }
-  .teamFog .teamBridge li[data-low]:before {
+  .teamBridge li[data-low]:before {
     height: calc(var(--deck) + var(--fall) + 19px);
   }
-  .teamSpans .teamBridge li:after,
-  .teamFog .teamBridge li:after {
+  .teamBridge li:after {
     content: "";
     position: absolute;
     top: calc(-40px - var(--fall));
@@ -380,30 +298,4 @@ a.teamTag:hover .teamCard {
   .teamPair {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* PREVIEW ONLY: the switcher between the three */
-.teamSwitch {
-  position: fixed;
-  z-index: 30;
-  bottom: 14px;
-  left: 50%;
-  display: flex;
-  gap: 4px;
-  padding: 5px;
-  border-radius: 100px;
-  background: var(--ink);
-  color: var(--cream);
-  font-size: 14px;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  translate: -50% 0;
-}
-.teamSwitch a {
-  padding: 10px 14px;
-  border-radius: 100px;
-}
-.teamSwitch a[aria-current] {
-  background: var(--gold);
-  color: var(--ink);
 }
