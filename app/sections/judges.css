@@ -12,15 +12,13 @@
   isolation: isolate;
   padding-bottom: 0;
 }
-.judgesText {
-  margin-top: 18px;
-}
 /* How many seats go across: `--wide` from judges.tsx, four on a tablet, two on a phone. Every seat has
    two rows, the person and the plate, shared across the row so the plates all come out the same height. */
 .judgeSeats {
   --across: var(--wide);
   display: grid;
   grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  column-gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -30,7 +28,7 @@
   display: grid;
   grid-row: span 2;
   grid-template-rows: subgrid;
-  padding: clamp(36px, 6svh, 60px) clamp(5px, 0.8vw, 12px) 12px;
+  padding: clamp(40px, 7svh, 68px) 0 12px;
 }
 /* The tabletop. Each seat draws the whole width of it, so a row that isn't full still has a table. */
 .judgeSeats li:before {
@@ -81,9 +79,8 @@
   align-content: center;
   gap: 2px;
   width: 100%;
-  max-width: 250px;
   min-width: 0;
-  min-height: 58px;
+  min-height: clamp(58px, 4.6vw, 76px);
   margin-top: -6px;
   padding: 14px 12px 10px;
   color: var(--ink);
@@ -202,6 +199,20 @@ a.judgeSeat:hover strong {
   align-items: center;
   justify-content: space-between;
   gap: 24px var(--gap);
+}
+.judgesPitch {
+  flex: 1 1 280px;
+  display: grid;
+  gap: 10px;
+  color: rgb(251 244 230 / 0.84);
+  text-wrap: balance;
+}
+.judgesPitch .subhead {
+  color: var(--cream);
+}
+.judgesPitch strong {
+  font-weight: 600;
+  color: var(--pale);
 }
 .judgesCta {
   gap: 14px;

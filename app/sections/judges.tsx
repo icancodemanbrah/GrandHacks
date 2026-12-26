@@ -102,6 +102,7 @@ function Figure({ art, className = "" }: { art: string[]; className?: string }) 
 // until there are enough of them, unannounced ones fill the row. The last seat is always open, and the
 // front of the table asks who wants it.
 export function Judges({ open }: { open: (panel: Panel) => void }) {
+  const [before, hours, after] = judges.stay;
   const spots = Math.max(0, judges.spots - judgeList.length);
   const seats = judgeList.length + spots + 1;
   // at most six across, split evenly: nine seats sit as 5 and 4 rather than 6 and 3
@@ -112,7 +113,6 @@ export function Judges({ open }: { open: (panel: Panel) => void }) {
         <h2 className="head" id="judges-title">
           <Accent parts={judges.title} />
         </h2>
-        <p className="text judgesText">{judges.text}</p>
         <ul
           className="judgeSeats"
           aria-label={judges.group}
@@ -153,7 +153,14 @@ export function Judges({ open }: { open: (panel: Panel) => void }) {
       </div>
       <div className="judgesTable">
         <div className="wrap judgesAsk">
-          <p className="subhead">{judges.ask}</p>
+          <div className="judgesPitch">
+            <p className="subhead">{judges.ask}</p>
+            <p>
+              {before}
+              <strong>{hours}</strong>
+              {after}
+            </p>
+          </div>
           <button type="button" className="btn judgesCta" onClick={() => open("Judging")}>
             {judges.cta} <span aria-hidden="true">→</span>
           </button>

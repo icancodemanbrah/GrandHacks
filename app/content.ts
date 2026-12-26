@@ -266,7 +266,6 @@ export const judgeList: Judge[] = [];
 
 export const judges = {
   title: ["Meet the ", "judges", "."],
-  text: "They judge the demos on Sunday. More are announced as they confirm.",
   group: "Judges",
   // how many open spots show while fewer judges than that are announced
   spots: 3,
@@ -274,6 +273,8 @@ export const judges = {
   // on the plate at the empty seat
   seat: "Open seat",
   ask: "Want to judge student projects?",
+  // [before, the hours, after]: judging, then the closing ceremony, as in `stamps` above
+  stay: ["You stay from ", "10 AM to 1 PM", " on Sunday."],
   cta: "Apply to judge",
   // read after the judge's name and line, for screen readers
   linkedin: ". LinkedIn profile, opens in a new tab",
