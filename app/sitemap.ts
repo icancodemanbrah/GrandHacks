@@ -6,6 +6,7 @@ import { siteUrl } from "./lib/site";
 const pages = [
   { path: "/", updated: "2026-12-25", image: "/opengraph-image.jpg" },
   { path: "/parents/", updated: "2026-12-25", image: "/media/bridge-gold.webp" },
+  { path: "/about/", updated: "2026-12-25", image: "/opengraph-image.jpg" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -44,6 +44,13 @@ The bars are replaced by that text once it's pushed. Then update that page's dat
 - [ ] When do permission forms arrive? (`permission-forms`): the registration deadline.
 - [ ] Are there prizes? (`prizes`): the full list of prizes.
 
+### About us page
+
+Also in `app/content.ts`:
+
+- [ ] Each organizer's `role` in `organizers`, and Chase's last name.
+- [ ] `story` in `team`: a short paragraph about who's behind GrandHacks and why.
+
 ## Launch to-do
 
 > **Reminder:** when an organizer says these items are done, remove this whole section,
