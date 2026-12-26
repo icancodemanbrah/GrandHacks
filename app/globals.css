@@ -178,10 +178,6 @@ header.compact {
   --bar: var(--sky);
   --bar-ink: var(--cream);
 }
-[data-tone="scene"] {
-  --bar: transparent;
-  --bar-ink: var(--scene-ink, var(--ink));
-}
 [data-tone="graphite"] {
   --bar: var(--graphite);
   --bar-ink: var(--cream);
@@ -571,7 +567,6 @@ dialog[data-closing] {
 
 /* ---------- Rooms: what every section below the hero shares ---------- */
 .room,
-.schedule,
 .finale {
   position: relative;
   /* sections run under the bar, so jumps undo the page's scroll padding */
@@ -898,7 +893,6 @@ dialog[data-closing] {
     max-width: 79%;
   }
   .room,
-  .schedule,
   .finale {
     font-size: 17px;
   }
