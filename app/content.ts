@@ -145,11 +145,11 @@ export const stamps: Stamp[] = [
 export const schedule = {
   // describes each painting, for search engines
   scene: (period: string) =>
-    `Painting of a San Francisco street ${period === "night" || period === "sunset" ? "at" : "in the"} ${period}, looking toward the Transamerica Pyramid`,
+    `Painting of the San Francisco Ferry Building clock tower ${period === "morning" ? "in the morning" : period === "day" ? "by day" : `at ${period}`}`,
   title: ["You stay the ", "night", "."],
   care: "Sleeping arrangements and the overnight supervision plan get published before the event.",
   careLink: "For parents",
-  ruler: "Explore the event schedule, Pacific time",
+  build: "24 hours to build",
 };
 
 /* ---------- Prizes ---------- */

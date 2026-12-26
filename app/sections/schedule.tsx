@@ -1,138 +1,122 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CityMotion } from "../components/city-motion";
+import { useEffect, useRef, useState } from "react";
 import { Accent } from "../components/accent";
-import { cityLight, clockAt, PHASES, readScroll, scrollFor, stampTime } from "../components/clock";
+import { clockAt, stampTime } from "../components/clock";
 import { building, schedule, stamps } from "../content";
 import "./schedule.css";
 
-const last = PHASES - 1;
+const last = stamps.length - 1;
+const days = [...new Set(stamps.map((stamp) => clockAt(stamp.at).day))];
+const skies = ["day", "morning", "sunset", "night"] as const;
+
+function skyAt(at: number): (typeof skies)[number] {
+  const hour = Math.floor(at / 60) % 24;
+  return hour < 6 ? "night" : hour < 10 ? "morning" : hour < 18 ? "day" : "sunset";
+}
+
+// Each stop's share of the scroll. One with hours to go before the next holds longer, so the night
+// lasts long enough to be seen.
+const dwell = stamps.map((stamp, i) => Math.max(1, Math.min(3, ((stamps[i + 1]?.at ?? 0) - stamp.at) / 120)));
+const total = dwell.reduce((sum, share) => sum + share);
+
+// How far the minute hand has turned by each stop, always forwards. Whole hours are left out: only the
+// hour hand shows them, or a quick scroll would spin this one through the entire weekend.
+const turns = stamps.reduce<number[]>((sum, { at }, i) => {
+  const gap = i ? at - stamps[i - 1].at : at;
+  return [...sum, (sum[i - 1] ?? 0) + (gap % 60) * 6];
+}, []);
 
 export function Schedule() {
-  const track = useRef<HTMLDivElement>(null);
-  const scene = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [now, setNow] = useState(0);
 
+  // The clock starts when the section fills the screen and stops when the end of the list is 60% of the
+  // way down it, while the tower is still in view.
   useEffect(() => {
-    const run = track.current!, frame = scene.current!;
-    const staticList = matchMedia("(prefers-reduced-motion: reduce), (max-height: 480px)");
     let raf = 0;
-    function paint() {
+    const look = () => {
       raf = 0;
-      if (staticList.matches) return;
-      const box = run.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) return;
-      setProgress(Math.max(0, Math.min(1, -box.top / (box.height - frame.offsetHeight))));
-    }
-    function queue() {
-      raf ||= requestAnimationFrame(paint);
-    }
-    paint();
+      const top = section.current!.getBoundingClientRect().top;
+      // on a screen so tall that it starts out higher than that, a third of a screen of scroll
+      const travel = Math.max(innerHeight / 3, list.current!.getBoundingClientRect().bottom - top - innerHeight * 0.6);
+      let left = total * Math.max(0, -top / travel);
+      const stop = dwell.findIndex((share) => (left -= share) < 0);
+      setNow(stop < 0 ? last : stop);
+    };
+    const queue = () => {
+      raf ||= requestAnimationFrame(look);
+    };
+    look();
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
-    staticList.addEventListener("change", queue);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
-      staticList.removeEventListener("change", queue);
     };
   }, []);
 
-  function seek(step: number) {
-    const run = track.current!, frame = scene.current!;
-    const position = scrollFor(Math.max(0, Math.min(last, step)));
-    const top = run.getBoundingClientRect().top + scrollY;
-    window.scrollTo({ top: top + position * (run.offsetHeight - frame.offsetHeight), behavior: "instant" });
-    setProgress(position);
-  }
-
-  const { time, step } = readScroll(progress);
-  const minute = Math.floor(time);
-  const clock = clockAt(minute);
-  const light = cityLight(time);
-  const index = stamps.findLastIndex((stamp) => stamp.at <= minute);
-  const stop = stamps[index];
-  // A meal or office hour has a start only. Between scheduled activities the build continues.
-  const active = minute < (stop.until ?? stop.at + 1) ? stop : building;
-  const inBuild = minute >= building.at && minute < building.until;
-  const next = stamps[index + 1];
-  const nextClock = next && clockAt(next.at);
-  const previousIndex = minute > stop.at ? index : index - 1;
+  const sky = skyAt(stamps[now].at);
 
   return (
-    <section id="schedule" className="schedule" data-tone="fog" aria-labelledby="schedule-title">
-      <div className="run" ref={track} data-tone="scene">
-        <div className="scene" ref={scene}>
-          <div className="plate" aria-hidden="true">
-            {(["afternoon", "morning", "sunset", "night"] as const).map((period) => (
-              <picture key={period} className={`city-${period}`} style={{ opacity: period === "afternoon" ? 1 : light[period] }}>
-                <source media="(max-aspect-ratio: 4/5)" srcSet={`/media/chinatown/${period}-portrait.webp`} />
-                <img src={`/media/chinatown/${period}.webp`} alt={schedule.scene(period)} loading="lazy" decoding="async" />
-              </picture>
-            ))}
-            <CityMotion time={time} light={light} paused={paused} />
-          </div>
-          <div className="sceneShade" />
-          <div className="sceneHead">
-            <div className="sceneTitleRow">
-              <h2 className="head" id="schedule-title"><Accent parts={schedule.title} /></h2>
-              <button type="button" className="cityMotionToggle" onClick={() => setPaused(!paused)}
-                aria-label={paused ? "Play city animation" : "Pause city animation"}
-                title={paused ? "Play city animation" : "Pause city animation"}>
-                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-                  <path d={paused ? "M4 2.5 13 8l-9 5.5z" : "M3 2.5h3.5v11H3zm6.5 0H13v11H9.5z"} />
-                </svg>
-              </button>
-            </div>
-            <p className="sceneCare">
-              {schedule.care} <a className="textLink" href="/parents/">{schedule.careLink}</a>
+    <section id="schedule" className="room schedule" data-tone="fog" aria-labelledby="schedule-title" ref={section}>
+      <div className="wrap scheduleGrid">
+        <div className="scheduleSide">
+          <div className="scheduleHead">
+            <h2 className="head" id="schedule-title">
+              <Accent parts={schedule.title} />
+            </h2>
+            <p className="small">
+              {schedule.care}{" "}
+              <a className="textLink" href="/parents/">
+                {schedule.careLink}
+              </a>
             </p>
           </div>
-          <div className="clock" aria-hidden="true">
-            <b className="clockDigits">{clock.digits}</b>
-            <span><b className="clockHalf">{clock.half}</b><i className="clockDay">{clock.day} · PT</i></span>
-          </div>
-          <div className="timeline">
-            <div className="agendaFocus">
-              <div className="agendaCurrent">
-                <small>{stampTime(active)}</small>
-                <strong>{active.what}</strong>
-                {inBuild && <p>{active === building ? "24 hours to build" : "During the 24-hour project build"}</p>}
-              </div>
-              <div className="agendaControls">
-                {next && nextClock && <div className="agendaNext">
-                  <small>Up next · {nextClock.day !== clock.day && "Sun "}{nextClock.text}</small>
-                  <span>{next.what}</span>
-                </div>}
-                <div className="agendaArrows">
-                  <button type="button" aria-label="Previous schedule item" disabled={previousIndex < 0} onClick={() => seek(previousIndex)}>←</button>
-                  <button type="button" aria-label="Next schedule item" disabled={!next} onClick={() => seek(index + 1)}>→</button>
-                </div>
-              </div>
+          {/* the same time as the lit row, so screen readers already have it */}
+          <div className="towerFrame" data-sky={sky} aria-hidden="true">
+            <div className="tower">
+              {skies.map((name) => (
+                <img
+                  key={name}
+                  src={`/media/ferry-building/${name}.webp`}
+                  alt={schedule.scene(name)}
+                  data-on={name === "day" || name === sky || undefined}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
+              <svg className="dial" viewBox="-50 -50 100 100">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <path key={i} d="M0-45v7" strokeWidth={i % 3 ? 2 : 4} transform={`rotate(${i * 30})`} />
+                ))}
+                <path className="hand" d="M0 0v-24" strokeWidth="5" style={{ rotate: `${stamps[now].at / 2}deg` }} />
+                <path className="hand" d="M0 9v-41" strokeWidth="3" style={{ rotate: `${turns[now]}deg` }} />
+                <circle className="dialPin" r="3.6" />
+              </svg>
             </div>
-            <div className="ruler" style={{ "--fill": step / last } as CSSProperties}>
-              <div className="ticks" aria-hidden="true">
-                {stamps.map((stamp, i) => <i key={stamp.at} style={{ left: `${100 * i / last}%` }} data-past={i <= index || undefined} />)}
-                <em />
-              </div>
-              <input type="range" min="0" max={last} step="0.01" value={step.toFixed(2)}
-                aria-label={schedule.ruler} aria-valuetext={`${clock.day}, ${clock.text} Pacific. ${active.what}`}
-                onChange={(event) => seek(Number(event.target.value))}
-                onKeyDown={(event) => {
-                  if (["ArrowRight", "ArrowUp"].includes(event.key)) seek(index + 1);
-                  else if (["ArrowLeft", "ArrowDown"].includes(event.key)) seek(previousIndex);
-                  else return;
-                  event.preventDefault();
-                }}
-              />
-            </div>
-            <div className="rulerEnds" aria-hidden="true"><span>Sat · {clockAt(stamps[0].at).text}</span><span>Sun · {clockAt(stamps[last].at).text}</span></div>
           </div>
-          <ol className="agendaList" aria-label="Full schedule, Pacific time">
-            {stamps.map((stamp) => <li key={stamp.at}><small>{stampTime(stamp)}</small><strong>{stamp.what}</strong></li>)}
-          </ol>
+        </div>
+        <div className="agenda" ref={list}>
+          {days.map((day) => (
+            <div key={day}>
+              <h3>{day}</h3>
+              <ol aria-label={`${day}, Pacific time`}>
+                {stamps.map(
+                  (stamp, i) =>
+                    clockAt(stamp.at).day === day && (
+                      <li key={stamp.at} data-now={i === now || undefined}>
+                        <span className="agendaTime">{stampTime(stamp)}</span>
+                        <p>
+                          <strong>{stamp.what}</strong> {stamp === building && <span>{schedule.build}</span>}
+                        </p>
+                      </li>
+                    ),
+                )}
+              </ol>
+            </div>
+          ))}
         </div>
       </div>
     </section>
