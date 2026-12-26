@@ -49,7 +49,7 @@ The bars are replaced by that text once it's pushed. Then update that page's dat
 Also in `app/content.ts`:
 
 - [ ] Each organizer's `role` in `organizers`.
-- [ ] LinkedIn links for Alexander Cameron, Aadi and Prayag, and last names for Aadi and Prayag.
+- [ ] LinkedIn links for Alexander Cameron, Aadi Tiwari and Prayag, and Prayag's last name.
 - [ ] `story` in `team`: a short paragraph about who's behind GrandHacks and why.
 
 ## Launch to-do
