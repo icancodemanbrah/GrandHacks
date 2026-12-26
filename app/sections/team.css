@@ -80,7 +80,9 @@
   background: var(--gold);
 }
 .teamTag {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   color: var(--ink);
   text-align: left;
 }
@@ -105,7 +107,9 @@
   background: #0d2530;
 }
 .teamCard {
+  flex: 1;
   display: grid;
+  align-content: start;
   gap: 5cqw;
   padding: 8cqw 8cqw 9cqw;
   background: var(--cream);
@@ -114,6 +118,8 @@
   transition: background-color 0.15s;
 }
 .teamCard strong {
+  /* room for two lines, so a tag with one name still lines up with the rest */
+  min-height: 1.76em;
   font: 700 19cqw / 0.88 var(--display);
   letter-spacing: -0.015em;
   text-transform: uppercase;
@@ -130,7 +136,7 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
-.teamTag:hover .teamCard {
+a.teamTag:hover .teamCard {
   background: var(--gold);
 }
 /* the sun comes up in one tag after another */
@@ -145,7 +151,7 @@
   }
 }
 /* Too narrow for one row: the tags wrap, and each row hangs from a straight stretch of cable. */
-@media (max-width: 1000px) {
+@media (max-width: 1240px) {
   .teamBridge {
     margin-top: 32px;
   }
@@ -162,7 +168,7 @@
   .teamBridge li {
     --deck: 40px;
     --dip: 0px;
-    width: calc((100% - 42px) / 4);
+    width: calc((100% - 56px) / 5);
   }
   .teamBridge li:after {
     content: "";
@@ -172,6 +178,11 @@
     width: calc(100% + 28px);
     height: 3px;
     background: var(--gold);
+  }
+}
+@media (max-width: 900px) {
+  .teamBridge li {
+    width: calc((100% - 28px) / 3);
   }
 }
 @media (max-width: 720px) {
