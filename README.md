@@ -57,19 +57,6 @@ Also in `app/content.ts`:
 > **Reminder:** when an organizer says these items are done, remove this whole section,
 > then commit and push.
 
-### Get the site on search engines
-
-Do these signed in with the **GrandHacks Workspace account** (on the `grandhacks.org` email domain),
-not a personal Gmail, and add the other organizers as users in each tool.
-
-- [ ] **Google Search Console.** Go to search.google.com/search-console and add `grandhacks.org` as a
-      **Domain** property. Google gives you a TXT record: add it in Spaceship's DNS settings, then
-      choose **Verify**.
-- [ ] **Submit the sitemap** in Search Console: `https://www.grandhacks.org/sitemap.xml`. Then use
-      **URL Inspection** on `https://www.grandhacks.org/` and choose **Request indexing**.
-- [ ] **Bing Webmaster Tools.** At bing.com/webmasters, sign in with the same Google account and choose
-      **Import from Google Search Console**. Bing also feeds DuckDuckGo, Yahoo and ChatGPT search.
-
 ### Get listed
 
 - [ ] **Hack Club's hackathon list.** It's free, made for high school hackathons, and emails students
