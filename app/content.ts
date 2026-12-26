@@ -660,10 +660,12 @@ export const parents = {
 
 /* ---------- About us ---------- */
 // The organizers, A to Z by first name. Add `role` (a few words, like "Sponsorships") and it takes
-// the place of the grey bar under their name.
-export type Organizer = { first: string; last: string; linkedin: string; role?: string };
+// the place of the grey bar under their name. Without a `linkedin`, the tag isn't a link.
+export type Organizer = { first: string; last?: string; linkedin?: string; role?: string };
 
 export const organizers: Organizer[] = [
+  { first: "Aadi" },
+  { first: "Alexander", last: "Cameron" },
   { first: "Arnav", last: "Lal", linkedin: "https://www.linkedin.com/in/arnav-lal/" },
   { first: "Chase", last: "Cloney", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },
   { first: "Dillon", last: "Nagar", linkedin: "https://www.linkedin.com/in/dillonnagar/" },

@@ -20,9 +20,9 @@ export function Team({ open }: { open: (panel: Panel) => void }) {
               <path d="M0 0Q50 200 100 0" />
             </svg>
             <ul>
-              {organizers.map((p, i) => (
-                <li key={p.linkedin} style={{ "--i": i } as React.CSSProperties}>
-                  <a className="teamTag" href={p.linkedin} target="_blank" rel="noreferrer">
+              {organizers.map((p, i) => {
+                const tag = (
+                  <>
                     <span className="teamWindow" aria-hidden="true">
                       <i className="teamScene teamSunset" />
                     </span>
@@ -31,13 +31,26 @@ export function Team({ open }: { open: (panel: Panel) => void }) {
                         {p.first} <span>{p.last}</span>
                       </strong>
                       {p.role ? <span>{p.role}</span> : <Skeleton lines={1} />}
-                      <span className="teamLink">
-                        LinkedIn<span className="srOnly">{team.newTab}</span>
-                      </span>
+                      {p.linkedin && (
+                        <span className="teamLink">
+                          LinkedIn<span className="srOnly">{team.newTab}</span>
+                        </span>
+                      )}
                     </span>
-                  </a>
-                </li>
-              ))}
+                  </>
+                );
+                return (
+                  <li key={p.first + p.last} style={{ "--i": i } as React.CSSProperties}>
+                    {p.linkedin ? (
+                      <a className="teamTag" href={p.linkedin} target="_blank" rel="noreferrer">
+                        {tag}
+                      </a>
+                    ) : (
+                      <div className="teamTag">{tag}</div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
