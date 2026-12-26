@@ -13,7 +13,7 @@ let warned = false;
 export async function POST(request: Request) {
   const store = openStore();
   if (!store) {
-    if (!warned) console.error("The forms aren't set up: they need Upstash Redis (KV_REST_API_URL and KV_REST_API_TOKEN). See SETUP-FORMS.md.");
+    if (!warned) console.error("The forms aren't set up: they need Upstash Redis (KV_REST_API_URL and KV_REST_API_TOKEN). See docs/SETUP-FORMS.md.");
     warned = true;
     return json({ ok: false, error: "Forms aren't set up yet" }, 503);
   }

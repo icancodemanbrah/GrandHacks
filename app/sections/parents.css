@@ -137,10 +137,43 @@
   color: var(--parents-soft);
 }
 .parentsPending {
+  display: grid;
+  gap: 8px;
   font-size: 15px;
   line-height: 1.4;
   color: var(--parents-soft);
   text-wrap: pretty;
+}
+.parentsPending ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parentsPending li {
+  border-top: 1px solid var(--parents-line);
+}
+.parentsPending button {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  transition: color 0.15s;
+}
+.parentsPending button > span:first-child {
+  font-weight: 600;
+  color: var(--ink);
+  transition: translate 0.2s;
+}
+.parentsPending b {
+  font-weight: 600;
+  color: var(--ink);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .parentsPending button:hover > span:first-child {
+    translate: 4px 0;
+  }
 }
 @media (hover: hover) {
   .poster:hover .posterNight img {
@@ -452,6 +485,16 @@
   font-size: 0.88em;
   color: var(--parents-soft);
 }
+.parentsTbc .skel {
+  margin-top: 12px;
+}
+/* only the answer being read shimmers */
+.parentsAsk:not([data-open]) .skel i:after {
+  animation: none;
+}
+.parentsAnswer .parentsSettled {
+  margin-top: 12px;
+}
 .parentsTbc b {
   font-weight: 600;
   color: var(--ink);
@@ -474,13 +517,35 @@
 /* ---------- Anything else ---------- */
 .parentsContact {
   position: relative;
-  grid-column: 1 / -1;
+  grid-column: 1 / span 7;
   display: grid;
   justify-items: start;
   gap: 14px;
   padding: clamp(28px, 4vw, 56px);
   border-radius: 20px;
   background: var(--cream);
+}
+.parentsJudge {
+  grid-column: 8 / -1;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(28px, 4vw, 56px);
+  border-radius: 20px;
+  background: var(--sky);
+  color: var(--cream);
+}
+.parentsJudge .btn span {
+  margin-left: 0.4em;
+  transition: translate 0.2s;
+}
+.parentsJudge .btn:hover span {
+  translate: 4px 0;
+}
+.parentsContact,
+.parentsJudge {
+  align-self: stretch;
 }
 .parentsContact .text {
   max-width: 30em;
@@ -501,7 +566,9 @@
   .parentsHead,
   .parentsGlance,
   .parentsTools,
-  .parentsList {
+  .parentsList,
+  .parentsContact,
+  .parentsJudge {
     grid-column: 1 / -1;
   }
   .parentsGuide {
