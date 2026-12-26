@@ -7,7 +7,7 @@ export const links = {
   contact: "mailto:team@grandhacks.org", // the main contact address, shown as "Email us" on the Contact form
   rules: "",
   discord: "",
-  instagram: "",
+  instagram: "https://www.instagram.com/sf.grandhacks/",
 };
 
 export const email = links.contact.replace("mailto:", "");
@@ -830,7 +830,7 @@ export const footerRows: { label: string; status: string; href?: string; link?: 
   { label: "Email", status: "Not live yet", href: links.contact, link: email },
   { label: "Rules & policies", status: "Published before the event", href: links.rules },
   { label: "Discord", status: "Not live yet", href: links.discord },
-  { label: "Instagram", status: "Not live yet", href: links.instagram },
+  { label: "Instagram", status: "Not live yet", href: links.instagram, link: "@sf.grandhacks" },
 ];
 
 export const calendar = {
