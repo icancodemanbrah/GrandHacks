@@ -68,3 +68,9 @@ not a personal Gmail, and add the other organizers as users in each tool.
       **URL Inspection** on `https://www.grandhacks.org/` and choose **Request indexing**.
 - [ ] **Bing Webmaster Tools.** At bing.com/webmasters, sign in with the same Google account and choose
       **Import from Google Search Console**. Bing also feeds DuckDuckGo, Yahoo and ChatGPT search.
+
+### Get listed
+
+- [ ] **Hack Club's hackathon list.** It's free, made for high school hackathons, and emails students
+      nearby. Submit GrandHacks at https://dash.hackathons.hackclub.com/hackathons/submissions/new, then
+      check that it shows up on https://hackathons.hackclub.com.

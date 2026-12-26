@@ -57,7 +57,7 @@ export function Sponsors({
                   {signed.map((s) => {
                     const face = (
                       <>
-                        {s.logo && <img src={s.logo} alt="" loading="lazy" decoding="async" />}
+                        {s.logo && <img src={s.logo} alt={`${s.name} logo`} loading="lazy" decoding="async" />}
                         {s.name}
                       </>
                     );

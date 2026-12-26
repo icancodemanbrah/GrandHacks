@@ -17,7 +17,7 @@ export function Judges({ open }: { open: (panel: Panel) => void }) {
           {judgeList.map((j) => (
             <li key={j.linkedin}>
               <a className="judgeCard" href={j.linkedin} target="_blank" rel="noreferrer">
-                <img src={j.photo} alt="" width={160} height={160} loading="lazy" decoding="async" />
+                <img src={j.photo} alt={`Photo of ${j.name}`} width={160} height={160} loading="lazy" decoding="async" />
                 <span>
                   <strong>{j.name}</strong>
                   <span className="judgeLine">{j.line}</span>

@@ -143,6 +143,9 @@ export const stamps: Stamp[] = [
 
 // Headings are [before, accent word, after]; the middle word is set in the accent serif.
 export const schedule = {
+  // describes each painting, for search engines
+  scene: (period: string) =>
+    `Painting of a San Francisco street ${period === "night" || period === "sunset" ? "at" : "in the"} ${period}, looking toward the Transamerica Pyramid`,
   title: ["You stay the ", "night", "."],
   care: "Sleeping arrangements and the overnight supervision plan get published before the event.",
   careLink: "For parents",
