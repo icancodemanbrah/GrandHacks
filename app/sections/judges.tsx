@@ -102,7 +102,7 @@ function Figure({ art, className = "" }: { art: string[]; className?: string }) 
 // until there are enough of them, unannounced ones fill the row. The last seat is always open, and the
 // front of the table asks who wants it.
 export function Judges({ open }: { open: (panel: Panel) => void }) {
-  const [before, hours, after] = judges.stay;
+  const [before, hours, after] = judges.when;
   const spots = Math.max(0, judges.spots - judgeList.length);
   const seats = judgeList.length + spots + 1;
   // at most six across, split evenly: nine seats sit as 5 and 4 rather than 6 and 3

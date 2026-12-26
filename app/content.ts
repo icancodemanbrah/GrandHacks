@@ -274,7 +274,7 @@ export const judges = {
   seat: "Open seat",
   ask: "Want to judge student projects?",
   // [before, the hours, after]: judging, then the closing ceremony, as in `stamps` above
-  stay: ["You stay from ", "10 AM to 1 PM", " on Sunday."],
+  when: ["Come from ", "10 AM to 1 PM", " on Sunday."],
   cta: "Apply to judge",
   // read after the judge's name and line, for screen readers
   linkedin: ". LinkedIn profile, opens in a new tab",
@@ -636,7 +636,7 @@ export const parentTopics: ParentTopic[] = [
       {
         id: "judging",
         q: "Can I be a judge?",
-        a: "Yes, please apply. We’re always open to new judges, and parents are welcome. Judging is on Sunday, June 13, from 10 AM to 12:30 PM. Tell us what you do and whether your child is taking part, and the organizers will get back to you.",
+        a: "Yes, please apply. We’re always open to new judges, and parents are welcome. Come from 10 AM to 1 PM on Sunday, June 13. Judging runs until 12:30 PM, and the closing ceremony follows. Tell us what you do and whether your child is taking part, and the organizers will get back to you.",
         keys: "judge judges judging volunteer volunteering involved help apply application mentor",
         judge: true,
       },
@@ -688,7 +688,7 @@ export const parents = {
   contactText: "Ask the organizers directly about supervision, health, getting there or anything else.",
   contact: "Contact us",
   judgeTitle: "Want to be a judge?",
-  judgeText: "We’re always open to new judges, parents included. Spend Sunday morning seeing what students built overnight, and help pick the winners.",
+  judgeText: "We’re always open to new judges, parents included. Come from 10 AM to 1 PM on Sunday, see what students built overnight, and help pick the winners.",
   judge: "Apply to judge",
   back: "Back to the event",
   skip: "Skip to the parents’ guide",
