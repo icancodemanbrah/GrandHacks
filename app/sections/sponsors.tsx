@@ -30,6 +30,7 @@ export function Sponsors({
             <Accent parts={sponsors.title} />
           </h2>
           <p className="text">{sponsors.text}</p>
+          <p className="text small">{sponsors.nonprofit}</p>
         </div>
         <a className="prospectus" href={sponsors.prospectusFile} target="_blank" rel="noreferrer">
           <svg viewBox="0 0 16 16" aria-hidden="true">

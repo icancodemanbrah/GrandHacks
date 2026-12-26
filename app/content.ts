@@ -208,6 +208,7 @@ export const sponsorList: Sponsor[] = [];
 export const sponsors = {
   title: ["Sponsors make it ", "free", "."],
   text: "GrandHacks is free for every student. Sponsors make that possible, covering food, hardware, and prizes for 200+ young builders in San Francisco.",
+  nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit.",
   prospectus: "View the prospectus",
   prospectusFile: "/grandhacks-prospectus.pdf",
   tiersLabel: "Sponsor tiers",
@@ -664,7 +665,7 @@ export type Organizer = { first: string; last: string; linkedin: string; role?: 
 
 export const organizers: Organizer[] = [
   { first: "Arnav", last: "Lal", linkedin: "https://www.linkedin.com/in/arnav-lal/" },
-  { first: "Chase", last: "C.", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },
+  { first: "Chase", last: "Cloney", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },
   { first: "Dillon", last: "Nagar", linkedin: "https://www.linkedin.com/in/dillonnagar/" },
   { first: "Hamza", last: "Wadera", linkedin: "https://www.linkedin.com/in/hamza-wadera-9439702a0/" },
   { first: "Rishith", last: "Chennupati", linkedin: "https://www.linkedin.com/in/rishithc/" },
