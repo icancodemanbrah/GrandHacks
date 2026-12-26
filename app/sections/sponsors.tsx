@@ -1,10 +1,13 @@
 import { Accent } from "../components/accent";
 import { Pixel, type IconName } from "../components/pixel";
-import { sponsorList, sponsors, tiers, type Panel } from "../content";
+import { benefits, sponsorList, sponsors, tiers, type Panel } from "../content";
 import "./sponsors.css";
 
 // the stand-in logos that drop into the open spots
 const marks: IconName[] = ["bulb", "chip", "rocket", "heart", "game", "star"];
+
+// what cash tiers get, smallest first, as in the prospectus
+const cash = tiers.filter((t) => t.name !== "Bridge Builders").reverse();
 
 export const listOf = (items: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(items);
 
@@ -92,6 +95,51 @@ export function Sponsors({
             );
           })}
         </div>
+
+        <details className="compare">
+          <summary>{sponsors.compare}</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{sponsors.benefit}</th>
+                {cash.map((t) => (
+                  <th key={t.name} scope="col">
+                    {t.name}
+                    <span>{t.price}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {benefits.map((b) => (
+                <tr key={b.what}>
+                  <th scope="row">{b.what}</th>
+                  {cash.map((t, i) => {
+                    const has = i >= cash.findIndex((c) => c.name === b.from);
+                    return (
+                      <td key={t.name}>
+                        {has && b.amount?.[t.name] ? (
+                          b.amount[t.name]
+                        ) : (
+                          <>
+                            {has && (
+                              <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M3 8.5 6.5 12 13 4.5" />
+                              </svg>
+                            )}
+                            <span className="srOnly">{has ? sponsors.yes : sponsors.no}</span>
+                          </>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>{sponsors.inKind}</p>
+          <p>{sponsors.minors}</p>
+        </details>
 
         {/* the way in, as the wall's last row: pick what to support, then reach out */}
         <div className="sponsorPick">

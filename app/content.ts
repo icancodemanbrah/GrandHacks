@@ -184,8 +184,8 @@ export const awards: Award[] = [
 ];
 
 /* ---------- Sponsors ---------- */
-// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. The full
-// list of what each tier gets is in the PDF; `perk` is the one line the page shows. `spots` is how many
+// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. `perk` is
+// the one line on the wall; everything a tier gets is in `benefits` below. `spots` is how many
 // open spots a tier draws, for the look of the wall only: no tier has a limit.
 export type Tier = { name: string; price: string; perk: string; spots: number };
 
@@ -198,6 +198,32 @@ export const tiers = [
   { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits or swag instead of cash", spots: 3 },
 ] as const satisfies readonly Tier[];
 
+// The prospectus's table, row for row: keep the two the same. `from` is the smallest tier that gets it, and
+// every bigger one does too. `amount` is for a benefit that grows with the tier.
+type Cash = Exclude<(typeof tiers)[number]["name"], "Bridge Builders">;
+export const benefits: { what: string; from: Cash; amount?: Partial<Record<Cash, string>> }[] = [
+  { what: "Logo on website", from: "Commuter" },
+  { what: "Swag and stickers for hackers", from: "Commuter" },
+  { what: "Thank-you at opening ceremony", from: "Commuter" },
+  { what: "Included in event emails", from: "Commuter" },
+  { what: "Send mentors to office hours", from: "Commuter" },
+  { what: "Small logo on t-shirt", from: "Cable Car" },
+  { what: "Table at the event", from: "Cable Car" },
+  { what: "Social media shoutout", from: "Cable Car" },
+  { what: "Host your own workshop (30 min)", from: "Golden Gate" },
+  { what: "Large logo on t-shirt", from: "Golden Gate" },
+  {
+    what: "Ceremony speaking slot",
+    from: "Golden Gate",
+    amount: { "Golden Gate": "3 min", "Grand Partner / Venue Sponsor": "10 min" },
+  },
+  { what: "Judge panel seat", from: "Golden Gate" },
+  { what: "Your own named prize", from: "Golden Gate" },
+  { what: "XL logo on t-shirt back", from: "Grand Partner / Venue Sponsor" },
+  { what: "Your name on the midnight snacks", from: "Grand Partner / Venue Sponsor" },
+  { what: "“GrandHacks, presented by you”", from: "Grand Partner / Venue Sponsor" },
+];
+
 // Add a sponsor once they've signed. `tier` is one of the tier names above (a typo fails the build), `logo` a small image in
 // public/sponsors/ (optional), and `url` their site (optional). They replace that tier's open spots.
 //   { name: "Acme", tier: "Golden Gate", logo: "/sponsors/acme.svg", url: "https://acme.com" },
@@ -208,13 +234,20 @@ export const sponsorList: Sponsor[] = [];
 export const sponsors = {
   title: ["Sponsors make it ", "free", "."],
   text: "GrandHacks is free for every student. Sponsors make that possible, covering food, hardware, and prizes for 200+ young builders in San Francisco.",
-  nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit.",
+  nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
   prospectus: "View the prospectus",
   prospectusFile: "/grandhacks-prospectus.pdf",
   tiersLabel: "Sponsor tiers",
   open: "Your company",
   // read once per tier, in place of the open spots drawn there
   openSpots: "Open to sponsors",
+  compare: "Compare what each tier gets",
+  benefit: "Benefit",
+  yes: "Included",
+  no: "Not included",
+  inKind:
+    "Giving in kind as a Bridge Builder? Your benefits depend on what you give, and we’ll work them out with you. Hosting us at your venue counts as Grand Partner.",
+  minors: "Our hackers are minors, so we never share student contact details or resumes with sponsors.",
   custom: "Every tier is negotiable, and we can design a custom one with you.",
   ask: "What would you like to support?",
   chips: ["Meals", "Prizes", "Hardware", "Workshops", "Swag", "Something else"],
