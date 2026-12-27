@@ -57,6 +57,19 @@
   object-position: left 0 bottom calc(var(--kept) - var(--scene));
   mask: linear-gradient(transparent 2%, #000 22%, #000 90%, transparent 99%);
 }
+.stop > picture {
+  display: contents;
+}
+/* or it would take a place in the grid */
+.stop source {
+  display: none;
+}
+/* the phone's copy of each painting is only the middle of it, 56% of the width */
+@media (max-width: 560px) {
+  .stopScene {
+    width: calc(var(--view) * 0.56);
+  }
+}
 /* the clouds have no ground to keep, and go sooner */
 [data-ride="airship"] .stopScene {
   mask-image: linear-gradient(transparent 2%, #000 22%, #000 74%, transparent 87%);
@@ -488,7 +501,7 @@ a.face:focus-visible {
   }
   .compare thead th {
     width: 19%;
-    font-size: clamp(10.5px, 3.3vw, 11.5px);
+    font-size: clamp(10.5px, 3.35vw, 12px);
     letter-spacing: -0.03em;
   }
   .compare :is(td, thead th:not(:first-child)) {

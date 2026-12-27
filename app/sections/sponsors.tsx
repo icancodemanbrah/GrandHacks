@@ -39,6 +39,14 @@ const city = tiers.map((t, i) => {
   };
 });
 
+// A phone asks for less than the width it draws, so it gets the 1200px copy, which is still twice as sharp as
+// the screen's own measure.
+const picture = ({ ride, size }: Pick<Stop, "ride" | "size">) => ({
+  src: `/media/sponsors/${ride}.webp`,
+  srcSet: `/media/sponsors/${ride}-1200.webp 1200w, /media/sponsors/${ride}.webp ${size[0]}w`,
+  sizes: "(max-width: 720px) 400px, 100vw",
+});
+
 // Logos come in every shape, so each is drawn to cover about the same area: the wider it is, the wider
 // it's drawn, by the square root of its proportions. The rest is `.face img` in the CSS.
 const fit = (img: HTMLImageElement | null) => {
@@ -75,7 +83,10 @@ export function Sponsors({ open }: { open: (panel: Panel) => void }) {
         const id = "tier-" + i;
         return (
           <div key={t.name} className="stop" data-ride={t.ride} role="group" aria-labelledby={id}>
-            <img className="stopScene" src={`/media/sponsors/${t.scene}.webp`} alt="" loading="lazy" decoding="async" />
+            <picture>
+              <source media="(max-width: 560px)" srcSet={`/media/sponsors/${t.scene}-phone.webp`} />
+              <img className="stopScene" src={`/media/sponsors/${t.scene}.webp`} alt="" loading="lazy" decoding="async" />
+            </picture>
             <div className="stopHead">
               <h3 id={id}>
                 {t.name} <span>{t.price}</span>
@@ -86,8 +97,8 @@ export function Sponsors({ open }: { open: (panel: Panel) => void }) {
               <Fragment key={r}>
                 {r > 0 && <div className="fog fogBetween" aria-hidden="true" />}
                 <div className="ride" style={{ aspectRatio: t.size.join(" / ") }}>
-                  <img src={`/media/sponsors/${t.ride}.webp`} alt="" width={t.size[0]} height={t.size[1]} loading="lazy" decoding="async" />
-                  {t.afloat && r === t.rides.length - 1 && <img className="mirror" src={`/media/sponsors/${t.ride}.webp`} alt="" loading="lazy" decoding="async" />}
+                  <img {...picture(t)} alt="" width={t.size[0]} height={t.size[1]} loading="lazy" decoding="async" />
+                  {t.afloat && r === t.rides.length - 1 && <img className="mirror" {...picture(t)} alt="" loading="lazy" decoding="async" />}
                   <ul>
                     {places.map(({ at: [left, top, width, height], sponsor: s }, n) => {
                       const at = { left: left + "%", top: top + "%", width: width + "%", height: height + "%" };

@@ -18,7 +18,16 @@ export function Schedule() {
       </div>
       <div className="span">
         <Bus />
-        <img src="/media/crossing.webp" width="2172" height="522" alt={schedule.scene} loading="lazy" decoding="async" />
+        <img
+          src="/media/crossing.webp"
+          srcSet="/media/crossing-1200.webp 1200w, /media/crossing.webp 2172w"
+          sizes="(max-width: 700px) 400px, 100vw"
+          width="2172"
+          height="522"
+          alt={schedule.scene}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <div className="wrap scheduleGrid">
         {chapters.map(({ name, from }, i) => (

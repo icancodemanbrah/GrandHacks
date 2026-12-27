@@ -229,6 +229,7 @@
   }
   .prizes .beat {
     white-space: normal;
+    text-wrap: balance;
   }
   /* each prize fits its block, down to a 320px phone */
   .podium li {

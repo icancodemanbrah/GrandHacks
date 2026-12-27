@@ -1,24 +1,25 @@
+/* The .ttf files beside these are the same fonts before they were compressed. */
 @font-face {
   font-family: "Barlow Condensed";
-  src: url("/fonts/barlow-condensed-bold.ttf") format("truetype");
+  src: url("/fonts/barlow-condensed-bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: DM;
-  src: url("/fonts/dm-sans-variable.ttf") format("truetype");
+  src: url("/fonts/dm-sans-variable.woff2") format("woff2");
   font-weight: 100 1000;
   font-display: swap;
 }
 @font-face {
   font-family: Mono;
-  src: url("/fonts/mono.ttf") format("truetype");
+  src: url("/fonts/mono.woff2") format("woff2");
   font-display: swap;
 }
 /* Jersey 10, for tiny decorative accents only */
 @font-face {
   font-family: Pixel;
-  src: url("/fonts/pixel.ttf") format("truetype");
+  src: url("/fonts/pixel.woff2") format("woff2");
   font-display: swap;
 }
 /* The accent serif, for one word per heading. Instrument Serif isn't in public/fonts, so this only
@@ -65,6 +66,9 @@ body {
 }
 html {
   scroll-padding-top: 66px;
+  /* an iPhone turned sideways would otherwise enlarge some of the text by itself */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body {
   color: var(--ink);
@@ -352,6 +356,12 @@ nav a:hover {
   border-radius: 50%;
   background: rgb(20 16 11 / 0.62);
   color: var(--cream);
+}
+/* tall enough that the registration card never covers the countdown on a small phone */
+@media (max-width: 1040px) {
+  .hero {
+    min-height: 660px;
+  }
 }
 @media (max-width: 720px) {
   .filmToggle {
@@ -782,7 +792,7 @@ dialog[data-closing] {
   box-shadow: 0 1cqw 0 -0.3cqw var(--gold);
 }
 .tagRole {
-  font-size: 5cqw;
+  font-size: max(12px, 5cqw);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -802,12 +812,26 @@ dialog[data-closing] {
   padding: 3cqw 2cqw;
   background: var(--ink);
   color: var(--cream);
-  font-size: max(11px, 4cqw);
+  font-size: max(12px, 4cqw);
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-align: center;
 }
 
+/* a finger gets more room around the small controls than they show */
+@media (pointer: coarse) {
+  .logo:not(.menuLogo),
+  .barRegister,
+  .pill,
+  header nav a {
+    position: relative;
+  }
+  :is(.logo, .barRegister, .pill, .cross, .modalClose, header nav a):after {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
+  }
+}
 @media (max-width: 900px) and (min-width: 721px) {
   header .logo strong {
     display: none;
@@ -849,28 +873,26 @@ dialog[data-closing] {
   .hamb {
     display: block;
     position: relative;
-    width: 36px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+    margin-left: -8px;
   }
   .hamb span,
   .hamb:before,
   .hamb:after {
     content: "";
     position: absolute;
-    left: 8px;
+    left: 16px;
     right: 2px;
-    top: 19px;
+    top: 21px;
     height: 2px;
     background: currentColor;
   }
   .hamb:before {
-    top: 12px;
+    top: 14px;
   }
   .hamb:after {
-    top: 26px;
-  }
-  .hero {
-    min-height: 580px;
+    top: 28px;
   }
   .heroLock h1 {
     font-size: 33vw;
@@ -904,6 +926,20 @@ dialog[data-closing] {
   }
   .beat span {
     display: block;
+  }
+}
+/* a phone held sideways: the name on one line, and everything down to the countdown on the first screen */
+@media (max-width: 1040px) and (max-height: 500px) {
+  .hero {
+    min-height: 560px;
+    align-items: start;
+    padding-top: 60px;
+  }
+  .heroLock h1 {
+    font-size: 16.8vw;
+  }
+  .heroLock h1 > span {
+    display: inline-block;
   }
 }
 @media (prefers-reduced-motion: reduce) {

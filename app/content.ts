@@ -152,7 +152,7 @@ export const chapters = [
 export const schedule = {
   scene: "Painting of the whole Golden Gate Bridge standing in San Francisco fog",
   title: "You stay the night.",
-  dates: "Saturday, June 12 to Sunday, June 13.",
+  dates: "Saturday, June\u00a012 to Sunday, June\u00a013.",
   care: "Sleeping arrangements and the overnight supervision plan get published before the event.",
   careLink: "For parents",
 };
@@ -240,7 +240,7 @@ export const sponsorList: Sponsor[] = [];
 export const sponsors = {
   title: ["Sponsors make it ", "free", "."],
   text: "They cover food, hardware, and prizes for 200+ young builders. In return, the city carries their name.",
-  nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
+  nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)\u2060(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
   prospectus: "View the prospectus",
   prospectusFile: "/grandhacks-prospectus.pdf",
   open: "Your logo",
@@ -721,7 +721,8 @@ export const team = {
   nav: "Team",
   title: ["About ", "us", ""],
   intro: "These are some of the people organizing GrandHacks, in no particular order.",
-  backed: "Fiscally sponsored by The Hack Foundation, a 501(c)(3) nonprofit",
+  // \u2060 keeps a line from breaking there
+  backed: "Fiscally sponsored by The Hack Foundation, a 501(c)\u2060(3) nonprofit",
   storyTitle: "Our story",
   // a short paragraph; until it's written, grey bars stand in for it
   story: "",

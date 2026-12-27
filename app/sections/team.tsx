@@ -105,7 +105,7 @@ export function Team({ open }: { open: (panel: Panel) => void }) {
                   <li
                     key={i}
                     data-low={low || undefined}
-                    style={{ "--x": along(slot), "--drop": drops[i], "--late": low ? 0 : i, "--col": slot * 2 } as Vars}
+                    style={{ "--x": along(slot), "--drop": drops[i % drops.length], "--late": low ? 0 : i, "--col": slot * 2 } as Vars}
                   >
                     <Tag person={p} />
                     {low && <i className="teamMist" aria-hidden="true" />}

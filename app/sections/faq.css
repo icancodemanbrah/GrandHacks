@@ -91,6 +91,9 @@
   }
 }
 @media (max-width: 560px) {
+  .faqActions {
+    width: 100%;
+  }
   .faqActions .btn {
     flex: 1 1 100%;
   }

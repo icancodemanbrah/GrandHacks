@@ -8,8 +8,9 @@ export function HeroFilm() {
 
   useEffect(() => {
     const film = video.current!;
-    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (connection?.saveData) return;
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+    // The painting stays instead for anyone saving data or on a slow connection.
+    if (connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? "")) return;
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const portrait = matchMedia("(max-width: 720px) and (orientation: portrait)");

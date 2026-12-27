@@ -89,7 +89,11 @@ export function Parents({ open }: { open: (panel: Panel) => void }) {
     if (was.current === filter) return;
     was.current = filter;
     const el = list.current;
-    if (el && el.getBoundingClientRect().top < 66) el.scrollIntoView({ block: "start", behavior: "instant" });
+    if (!el) return;
+    const { top } = el.getBoundingClientRect();
+    if (top < 66) el.scrollIntoView({ block: "start", behavior: "instant" });
+    // On a phone the keyboard covers the answers while you type, so the search box moves up to make room.
+    else if (top > (visualViewport?.height ?? innerHeight) * 0.75) guide.current!.scrollIntoView({ block: "start", behavior: "instant" });
   }, [filter]);
 
   // A link to one answer, like /parents/#sleeping, opens it. The browser has already scrolled there.

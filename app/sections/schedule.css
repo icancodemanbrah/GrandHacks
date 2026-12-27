@@ -17,8 +17,10 @@
   max-width: 34em;
   text-wrap: pretty;
 }
+/* a tall target for a finger, without pushing the lines apart */
 .scheduleHead .textLink {
-  padding-block: 0;
+  padding-block: 10px;
+  margin-block: -10px;
 }
 
 /* ---------- The bridge ---------- */
