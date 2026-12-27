@@ -108,7 +108,7 @@ export function Judges({ open }: { open: (panel: Panel) => void }) {
   // at most six across, split evenly: nine seats sit as 5 and 4 rather than 6 and 3
   const across = Math.ceil(seats / Math.ceil(seats / 6));
   return (
-    <section id="judges" className="room judges" data-tone="sky" aria-labelledby="judges-title">
+    <section id="judges" className="room judges" data-tone="steel" aria-labelledby="judges-title">
       <div className="wrap">
         <h2 className="head" id="judges-title">
           <Accent parts={judges.title} />

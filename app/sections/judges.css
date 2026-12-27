@@ -5,7 +5,7 @@
   /* the open seat while nobody's in it */
   --chair: var(--gold);
   --seam: var(--deep);
-  --plate: var(--sky);
+  --plate: #7d2712;
   --plate-ink: var(--pale);
   --sunk: 100%;
   --nudge: 0px;
@@ -37,8 +37,8 @@
   z-index: -1;
   inset: auto -100vw 0;
   height: var(--top);
-  border-bottom: 4px solid #6b9ba3;
-  background: linear-gradient(#2b6472, #417b88);
+  border-bottom: 4px solid #cf6f4e;
+  background: linear-gradient(#842a13, #96341a);
 }
 .judgeSeat {
   display: grid;
@@ -60,16 +60,16 @@
   transition: translate 0.2s;
 }
 .tone-h {
-  fill: #123640;
+  fill: #47150a;
 }
 .tone-f {
-  fill: #6b9ba3;
+  fill: #d67f60;
 }
 .tone-n {
-  fill: #528591;
+  fill: #bf6446;
 }
 .tone-b {
-  fill: #3a7381;
+  fill: #75240f;
 }
 /* a folded card, leaning back a little */
 .judgePlate {
@@ -191,7 +191,7 @@ a.judgeSeat:hover strong {
       rgb(251 244 230 / 0.035) 60px,
       rgb(20 16 11 / 0.13) 72px
     ),
-    var(--deep-sky);
+    #6e2210;
 }
 .judgesAsk {
   display: flex;
@@ -225,7 +225,7 @@ a.judgeSeat:hover strong {
   translate: var(--nudge) 0;
   transition: translate 0.2s;
 }
-/* the ink outline these would draw is too faint on the sky */
+/* the ink outline these would draw is too faint on the red */
 .judgesCta:focus-visible,
 a.judgeSeat:focus-visible {
   outline-color: var(--cream);
