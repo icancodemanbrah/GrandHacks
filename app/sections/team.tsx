@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { Accent } from "../components/accent";
 import { Skeleton } from "../components/skeleton";
 import { email, links, organizers, team, type Organizer, type Panel } from "../content";
 import "./team.css";
@@ -81,7 +80,7 @@ export function Team({ open }: { open: (panel: Panel) => void }) {
         <i className="teamScene" aria-hidden="true" />
         <div className="wrap">
           <h1 className="head" id="team-title">
-            <Accent parts={team.title} />
+            {team.title}
           </h1>
           <p className="lead">{team.intro}</p>
           <p className="small teamBacked">{team.backed}</p>

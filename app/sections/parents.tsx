@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Accent } from "../components/accent";
 import { Pixel } from "../components/pixel";
 import { Skeleton } from "../components/skeleton";
 import { email, links, parents, parentTopics, type Panel } from "../content";
@@ -144,7 +143,7 @@ export function Parents({ open }: { open: (panel: Panel) => void }) {
         <div className="parentsHead">
           <small>{parents.label}</small>
           <h1 className="head" id="parents-title">
-            <Accent parts={parents.title} />
+            {parents.title}
           </h1>
           <p className="lead">{parents.intro}</p>
           <p className="text">{parents.why}</p>

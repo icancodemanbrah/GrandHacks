@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { Accent } from "../components/accent";
 import { Pixel } from "../components/pixel";
 import { tracks } from "../content";
 import "./tracks.css";
@@ -15,7 +14,7 @@ export function Tracks() {
       <div className="wrap tracksGrid">
         <div className="tracksHead">
           <h2 className="head" id="tracks-title">
-            <Accent parts={tracks.title} />
+            {tracks.title}
           </h2>
           <p className="tracksTheme">
             <small>{tracks.label}</small> <strong>{tracks.theme}</strong>

@@ -1,4 +1,3 @@
-import { Accent } from "../components/accent";
 import { questions, type Panel } from "../content";
 import "./faq.css";
 
@@ -9,7 +8,7 @@ export function FAQ({ open }: { open: (panel: Panel) => void }) {
       <div className="wrap faqGrid">
         <div className="faqSide">
           <h2 className="head" id="faq-title">
-            <Accent parts={questions.title} />
+            {questions.title}
           </h2>
           <p className="text">{questions.text}</p>
           <p className="faqActions">

@@ -75,7 +75,7 @@ const trackRows: Track[] = [
 ];
 
 export const tracks = {
-  title: ["Build ", "anything", " that fits the theme."],
+  title: "Build anything that fits the theme.",
   label: "This year’s theme",
   // The theme is a secret until then, so it stays out of this file too: everything here ships to the browser.
   theme: "Revealed on the day of the hackathon.",
@@ -238,7 +238,7 @@ export type Sponsor = { name: string; tier: (typeof tiers)[number]["name"]; logo
 export const sponsorList: Sponsor[] = [];
 
 export const sponsors = {
-  title: ["Sponsors make it ", "free", "."],
+  title: "Sponsors make it free.",
   text: "They cover food, hardware, and prizes for 200+ young builders. In return, the city carries their name.",
   nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)\u2060(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
   prospectus: "View the prospectus",
@@ -268,7 +268,7 @@ export type Judge = { name: string; line: string; photo: string; linkedin: strin
 export const judgeList: Judge[] = [];
 
 export const judges = {
-  title: ["Meet the ", "judges", "."],
+  title: "Meet the judges.",
   group: "Judges",
   // how many open spots show while fewer judges than that are announced
   spots: 3,
@@ -298,9 +298,8 @@ const homeRows: [string, string][] = [
   ],
 ];
 
-// Headings are [before, accent word, after]; the middle word is set in the accent serif.
 export const questions = {
-  title: ["Got ", "questions", "?"],
+  title: "Got questions?",
   text: "Can’t find your answer here? Reach the organizers directly.",
   rows: homeRows,
   parents: "Info for parents",
@@ -650,7 +649,7 @@ export const parentTopics: ParentTopic[] = [
 export const parents = {
   nav: "Parents",
   label: "GrandHacks · June 12–13, 2027",
-  title: ["For ", "parents", " and guardians"],
+  title: "For parents and guardians",
   intro: "GrandHacks is a free overnight hackathon for middle and high school students in San Francisco.",
   why: "It runs from 8:30 AM on Saturday, June 12 to 1 PM on Sunday, June 13, 2027. Students get 24 hours to build a project from scratch, on their own or in a team of up to five, then show it to the judges. No experience is needed. It’s a weekend of learning by doing, and they go home with something they made.",
   facts: [
@@ -719,7 +718,7 @@ export const organizers: Organizer[] = [
 export const team = {
   // "About" in the bar is already the home page's section
   nav: "Team",
-  title: ["About ", "us", ""],
+  title: "About us",
   intro: "These are some of the people organizing GrandHacks, in no particular order.",
   // \u2060 keeps a line from breaking there
   backed: "Fiscally sponsored by The Hack Foundation, a 501(c)\u2060(3) nonprofit",

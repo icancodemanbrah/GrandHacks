@@ -1,4 +1,3 @@
-import { Accent } from "../components/accent";
 import { judgeList, judges, type Panel } from "../content";
 import "./judges.css";
 
@@ -111,7 +110,7 @@ export function Judges({ open }: { open: (panel: Panel) => void }) {
     <section id="judges" className="room judges" data-tone="steel" aria-labelledby="judges-title">
       <div className="wrap">
         <h2 className="head" id="judges-title">
-          <Accent parts={judges.title} />
+          {judges.title}
         </h2>
         <ul
           className="judgeSeats"

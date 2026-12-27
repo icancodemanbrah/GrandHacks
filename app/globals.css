@@ -22,17 +22,6 @@
   src: url("/fonts/pixel.woff2") format("woff2");
   font-display: swap;
 }
-/* The accent serif, for one word per heading. Instrument Serif isn't in public/fonts, so this only
-   finds it when it's installed; otherwise the system serif italic stands in. To ship it, add the
-   file and a url() line here. */
-@font-face {
-  font-family: "Instrument Serif";
-  src:
-    local("Instrument Serif Italic"),
-    local("InstrumentSerif-Italic");
-  font-style: italic;
-  font-display: swap;
-}
 :root {
   --ink: #14100b;
   --cream: #fbf4e6;
@@ -52,7 +41,6 @@
   --steel: #a8361a;
   --deep-sky: #17434e;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --accent: "Instrument Serif", Georgia, "Times New Roman", serif;
   --pixel: Pixel, var(--mono);
   --margin: clamp(20px, 4.445vw, 96px);
   --gap: clamp(12px, 1.67vw, 28px);
@@ -605,17 +593,11 @@ dialog[data-closing] {
 .beat span {
   white-space: nowrap;
 }
-/* Every other heading: DM Sans, with one word in the accent serif. */
+/* Every other heading */
 .head {
   font: 500 clamp(36px, 4.4vw, 76px)/1.02 DM, Arial, sans-serif;
   letter-spacing: -0.045em;
   text-wrap: balance;
-}
-.accent {
-  font-family: var(--accent);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
 }
 .subhead {
   font: 500 clamp(26px, 2.3vw, 40px) / 1.1 DM, Arial, sans-serif;

@@ -1,5 +1,4 @@
 import { Fragment, useRef } from "react";
-import { Accent } from "../components/accent";
 import { benefits, sponsorList, sponsors, tiers, type Panel } from "../content";
 import "./sponsors.css";
 
@@ -65,7 +64,7 @@ export function Sponsors({ open }: { open: (panel: Panel) => void }) {
     <section id="sponsors" className="room sponsors" data-tone="deep" aria-labelledby="sponsors-title">
       <div className="wrap sponsorsHead">
         <h2 className="head" id="sponsors-title">
-          <Accent parts={sponsors.title} />
+          {sponsors.title}
         </h2>
         <p className="text">{sponsors.text}</p>
         <div className="sponsorActs">
