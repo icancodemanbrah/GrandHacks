@@ -12,13 +12,44 @@
   isolation: isolate;
   padding-bottom: 0;
 }
-/* How many seats go across: `--wide` from judges.tsx, four on a tablet, two on a phone. Every seat has
-   two rows, the person and the plate, shared across the row so the plates all come out the same height. */
+.judgesSoon {
+  margin-top: 14px;
+  color: rgb(251 244 230 / 0.84);
+}
+/* The seats in the middle, and people filling whatever is left on both sides of them. */
+.judgesPanel {
+  --rise: calc(7 * var(--px)); /* how far the back row stands above the front one */
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(28px, 5svh, 52px);
+  padding-top: var(--rise);
+}
+.judgesBack {
+  position: absolute;
+  z-index: -3;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0.5;
+}
+.judgesSide {
+  position: relative;
+  z-index: -2;
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.judgesSide:first-of-type {
+  justify-content: flex-end;
+}
 .judgeSeats {
-  --across: var(--wide);
-  display: grid;
-  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
-  column-gap: var(--gap);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--rise) var(--gap);
+  max-width: calc(100% - 2 * var(--margin));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,9 +57,11 @@
 .judgeSeats li {
   position: relative;
   display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-  padding: clamp(40px, 7svh, 68px) 0 12px;
+  width: clamp(150px, 13vw, 210px);
+  padding-bottom: 12px;
+}
+.judgeSeats .judgeOpen {
+  width: max(14 * var(--px), 112px);
 }
 /* The tabletop. Each seat draws the whole width of it, so a row that isn't full still has a table. */
 .judgeSeats li:before {
@@ -40,16 +73,20 @@
   border-bottom: 4px solid #cf6f4e;
   background: linear-gradient(#842a13, #96341a);
 }
+/* the plate takes the spare height, so the plates in a row all come out the same */
 .judgeSeat {
   display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
+  grid-template-rows: auto 1fr;
   justify-items: center;
 }
-.judgeFigure,
+.judgeFigure {
+  display: block;
+  flex: none;
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+}
 .judgeSeat img {
   display: block;
-  align-self: end;
   width: calc(14 * var(--px));
   height: calc(13 * var(--px));
 }
@@ -68,8 +105,20 @@
 .tone-n {
   fill: #bf6446;
 }
+.tone-d {
+  fill: #b4583a;
+}
+.tone-m {
+  fill: #9c472c;
+}
 .tone-b {
   fill: #75240f;
+}
+.tone-c {
+  fill: #8a2d15;
+}
+.tone-s {
+  fill: #5a1b0d;
 }
 /* a folded card, leaning back a little */
 .judgePlate {
@@ -109,9 +158,6 @@
   font-size: 0.88em;
   font-weight: 400;
 }
-.judgeSpot .judgePlate {
-  color: rgb(20 16 11 / 0.72);
-}
 a.judgeSeat:hover img {
   translate: 0 -4px;
 }
@@ -124,7 +170,6 @@ a.judgeSeat:hover strong {
 /* ---------- The open seat ---------- */
 .judgeChair {
   position: relative;
-  align-self: end;
   overflow: hidden;
 }
 .judgeChair .tone-h {
@@ -230,38 +275,23 @@ a.judgeSeat:hover strong {
 a.judgeSeat:focus-visible {
   outline-color: var(--cream);
 }
-@media (max-width: 1100px) {
+@media (min-width: 1600px) {
   .judges {
-    --px: 9px;
-  }
-  .judgeSeats {
-    --across: 4;
+    --px: 12px;
   }
 }
-/* an open seat with a row to itself goes in the middle of it */
-@media (min-width: 721px) and (max-width: 1100px) {
-  .judgeOpen:nth-child(4n + 1) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: 25%;
+@media (max-width: 1100px) {
+  .judges {
+    --px: 8px;
   }
 }
 @media (max-width: 720px) {
   .judges {
-    --px: 8px;
+    --px: 6px;
   }
-  .judgeSeats {
-    --across: 2;
-  }
-  /* on a phone one unannounced judge says enough */
-  .judgeSpot ~ .judgeSpot {
-    display: none;
-  }
-  /* counted without the hidden ones */
-  .judgeOpen:nth-child(odd of :not(.judgeSpot ~ .judgeSpot)) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: 50%;
+  /* two across */
+  .judgeSeats li {
+    width: calc(50% - var(--gap) / 2);
   }
 }
 @media (max-width: 560px) {

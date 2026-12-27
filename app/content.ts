@@ -270,9 +270,10 @@ export const judgeList: Judge[] = [];
 export const judges = {
   title: "Meet the judges.",
   group: "Judges",
-  // how many open spots show while fewer judges than that are announced
-  spots: 3,
-  soon: "Judge announced soon",
+  // Fills the table with people standing in for judges to come, and shows `soon` under the title.
+  // Set it to false once the whole panel is announced.
+  more: true,
+  soon: "We’ll introduce them here as they confirm.",
   // on the plate at the empty seat
   seat: "Open seat",
   ask: "Want to judge student projects?",
