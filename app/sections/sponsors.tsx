@@ -13,9 +13,16 @@ type Stop = { scene: string; ride: string; size: [number, number]; signs: [numbe
 const stops: Stop[] = [
   { scene: "sky", ride: "airship", size: [2000, 533], signs: [[20.48, 22.92, 54.72, 39.29]], across: 1 },
   { scene: "gate", ride: "bridge", size: [2172, 1086], signs: [[20.88, 49.56, 27.06, 23.16], [52.06, 49.56, 27.02, 23.16]], across: 1 },
-  { scene: "hill", ride: "cablecar", size: [1754, 839], signs: [[11.63, 2.5, 77.25, 23.24]], across: 3 },
-  { scene: "bay", ride: "ferry", afloat: true, size: [2000, 708], signs: [[13.65, 48.23, 69.27, 24.9]], across: 4 },
-  { scene: "dock", ride: "barge", afloat: true, size: [2172, 450], signs: [[16.85, 31.78, 18.51, 48.22], [39.41, 31.78, 18.51, 48.22], [61.97, 31.78, 18.51, 48.22]], across: 1 },
+  { scene: "hill", ride: "cablecar", size: [1754, 1052], signs: [[11.63, 2, 77.25, 18.54], [11.63, 22.24, 77.25, 18.54]], across: 3 },
+  { scene: "bay", ride: "ferry", afloat: true, size: [2000, 897], signs: [[13.65, 38.07, 69.27, 19.65], [13.65, 59.14, 69.27, 19.65]], across: 4 },
+  {
+    scene: "dock",
+    ride: "barge",
+    afloat: true,
+    size: [2172, 732],
+    signs: [19.54, 58.06].flatMap((y): Stop["signs"] => [[16.85, y, 18.51, 29.64], [39.41, y, 18.51, 29.64], [61.97, y, 18.51, 29.64]]),
+    across: 1,
+  },
 ];
 
 // Each tier with its rides, and on each ride its places: a signed sponsor, or a spot that's still open.

@@ -114,7 +114,7 @@
 [data-ride="barge"] {
   --from: #244f66;
   --to: var(--sky);
-  --ground: 0.76;
+  --ground: 0.71;
   --below: 0.1;
   --clear: 0.245;
   --ride: min(146vw, var(--view) * 0.84);
@@ -188,7 +188,7 @@
   transform-origin: 50% 100%;
   filter: blur(5px);
   /* only the hull: further down, the water painted in the scene does it better */
-  mask: linear-gradient(transparent 62%, #000);
+  mask: linear-gradient(transparent 73%, #000);
   pointer-events: none;
 }
 /* All but the bridge travel a little as they're scrolled past. */
@@ -359,11 +359,11 @@ a.face:focus-visible {
   margin-block: calc(max(130vw, 1200px) / -7.2);
 }
 :is([data-ride="cablecar"], [data-ride="ferry"]) .ride:has(+ .fogBetween) > img {
-  mask: linear-gradient(#000 74%, transparent 95%);
+  mask: linear-gradient(#000 80%, transparent 96%);
 }
 /* the barge's signs come down lower, so its fog is lower too */
 [data-ride="barge"] .ride:has(+ .fogBetween) > img {
-  mask: linear-gradient(#000 82%, transparent 98%);
+  mask: linear-gradient(#000 89%, transparent 99%);
 }
 [data-ride="barge"] .fogBetween {
   scale: 1 0.45;
