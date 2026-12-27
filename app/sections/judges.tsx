@@ -254,9 +254,9 @@ export function Judges({ open }: { open: (panel: Panel) => void }) {
               </div>
             </li>
           ))}
-          {/* the button below says this out loud */}
+          {/* a shortcut for the pointer only: the button below does the same for everyone */}
           <li className="judgeOpen" aria-hidden="true">
-            <div className="judgeSeat">
+            <div className="judgeSeat" onClick={() => open("Judging")}>
               <span className="judgeChair">
                 <Figure art={chair} />
                 <Figure art={you} className="judgeYou" />

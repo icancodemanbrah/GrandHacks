@@ -33,6 +33,12 @@
   margin-block: -12px;
   text-decoration: underline;
   text-underline-offset: 4px;
+  transition: color 0.15s;
+}
+.foot a:hover,
+.footLink:hover {
+  color: var(--cream);
+  text-decoration-thickness: 2px;
 }
 .foot > .small {
   color: rgb(251 244 230 / 0.74);

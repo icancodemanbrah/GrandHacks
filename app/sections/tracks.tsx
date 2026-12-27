@@ -1,14 +1,16 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { Pixel } from "../components/pixel";
 import { tracks } from "../content";
 import "./tracks.css";
 
-// Eight rows. Pointing at one, or picking it with the keyboard, shows it large beside the list.
+// Eight rows. Pointing at one, or picking it with the keyboard, moves the marker to it and shows it large beside the list.
 export function Tracks() {
-  const [picked, setPicked] = useState(0);
-  const [peek, setPeek] = useState<number | null>(null);
-  const shown = tracks.rows[peek ?? picked];
+  // `up` is which way the marker went last, so the words can come in from there
+  const [{ at, up }, setAt] = useState({ at: 0, up: false });
+  const pick = (i: number) => setAt((was) => (was.at === i ? was : { at: i, up: i < was.at }));
+  const mouse = useRef("");
+  const shown = tracks.rows[at];
   return (
     <section id="tracks" className="room tracks" data-tone="sky" aria-labelledby="tracks-title">
       <div className="wrap tracksGrid">
@@ -20,14 +22,25 @@ export function Tracks() {
             <small>{tracks.label}</small> <strong>{tracks.theme}</strong>
           </p>
         </div>
-        <div className="trackRows" role="radiogroup" aria-label={tracks.group} onPointerLeave={() => setPeek(null)}>
+        <div className="trackRows" role="radiogroup" aria-label={tracks.group}>
+          <i className="trackMark" />
           {tracks.rows.map((t, i) => (
-            <label key={t.name} className="trackRow" onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(i)}>
-              <input type="radio" name="track" checked={picked === i} onChange={() => setPicked(i)} />
+            <label
+              key={t.name}
+              className="trackRow"
+              onPointerMove={(e) => {
+                // The arrow keys can scroll a row under a mouse that hasn't moved, and that isn't pointing at it.
+                const now = `${e.screenX},${e.screenY}`;
+                if (e.pointerType !== "mouse" || now === mouse.current) return;
+                mouse.current = now;
+                pick(i);
+              }}
+            >
+              <input type="radio" name="track" checked={at === i} onChange={() => pick(i)} />
               <span className="trackNum" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <Pixel name={t.icon} className="trackIcon" />
+              <Pixel name={t.icon} className="trackIcon" animate={at === i} />
               <strong>{t.name}</strong>
               <span className="trackLine">{t.line}</span>
             </label>
@@ -35,11 +48,13 @@ export function Tracks() {
         </div>
         {/* the same words as the row, drawn large; screen readers already have them */}
         <div className="trackPeek" aria-hidden="true">
-          <div className="peekCard" key={shown.name}>
-            <Pixel name={shown.icon} className="peekIcon" animate />
-            <strong>{shown.name}</strong>
-            <p>{shown.line}</p>
-            {shown.also && <small>{shown.also}</small>}
+          <div className="peekCard" data-up={up || undefined}>
+            <Fragment key={shown.name}>
+              <Pixel name={shown.icon} className="peekIcon" animate />
+              <strong>{shown.name}</strong>
+              <p>{shown.line}</p>
+              {shown.also && <small>{shown.also}</small>}
+            </Fragment>
           </div>
         </div>
       </div>

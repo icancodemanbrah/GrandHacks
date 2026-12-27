@@ -33,7 +33,9 @@ export function Asks({ rows, className = "" }: { rows: [string, string][]; class
       {rows.map(([q, a]) => (
         <details key={q}>
           <summary>{q}</summary>
-          <p>{a}</p>
+          <div>
+            <p>{a}</p>
+          </div>
         </details>
       ))}
     </div>

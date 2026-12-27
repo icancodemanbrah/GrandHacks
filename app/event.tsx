@@ -117,7 +117,7 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
     if (locked) {
       dialog.current?.scrollTo(0, 0);
       dialog.current
-        ?.querySelector<HTMLButtonElement>("button")
+        ?.querySelector<HTMLButtonElement>("[data-shut]")
         ?.focus({ preventScroll: true });
     }
   }, [modal, locked]);
@@ -238,7 +238,10 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
             <Brand expanded={past} />
           </a>
         )}
-        <nav aria-label={bar.nav}>{nav()}</nav>
+        <nav aria-label={bar.nav}>
+          {nav()}
+          <i className="navLine" />
+        </nav>
         {/* always in reach, so registering never depends on the hero card still being open */}
         <button type="button" className="barRegister" onClick={() => open("Registration")}>
           {bar.register}
@@ -298,36 +301,36 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
       >
         {locked && (
           <div className="dialogBody">
-            <button
-              className="modalClose"
-              aria-label={overlay.close}
-              onClick={() => close()}
-            >
-              ×
-            </button>
             {isMenu ? (
               <>
-                {home ? (
+                <header className="compact" data-tone="deep" role="none">
                   <a
-                    className="logo menuLogo"
-                    href="#top"
+                    className="logo"
+                    href={home ? "#top" : "/"}
                     aria-label={bar.home}
                     onClick={(e) => {
+                      if (!home) return leave(e);
                       e.preventDefault();
                       close(() => go("top"));
                     }}
                   >
-                    <Brand />
+                    <Brand expanded={past} />
                   </a>
-                ) : (
-                  <a className="logo menuLogo" href="/" aria-label={bar.home} onClick={leave}>
-                    <Brand />
-                  </a>
-                )}
+                  <button type="button" className="barRegister" onClick={() => open("Registration")}>
+                    {bar.register}
+                  </button>
+                  <button type="button" className="hamb" data-shut aria-label={overlay.close} onClick={() => close()}>
+                    <span />
+                  </button>
+                </header>
                 <nav aria-label={bar.menu}>{nav(true)}</nav>
               </>
             ) : (
-              panel &&
+              <button type="button" className="modalClose" data-shut aria-label={overlay.close} onClick={() => close()}>
+                ×
+              </button>
+            )}
+            {panel &&
               (kind ? (
                 <MessageForm
                   key={kind}
@@ -351,8 +354,7 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
                     </a>
                   </p>
                 </>
-              ))
-            )}
+              ))}
           </div>
         )}
       </dialog>

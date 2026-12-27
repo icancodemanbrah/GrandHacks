@@ -24,6 +24,9 @@
 }
 
 /* a label, its box, and what needs fixing */
+.formDialog :is(.msgField, .msgGroup) {
+  scroll-margin-top: 24px;
+}
 .formDialog .msgField {
   display: grid;
   gap: 8px;
@@ -248,8 +251,16 @@
   justify-items: start;
   gap: 16px;
   padding-block: 4px;
+  animation: appear 0.3s;
 }
 .formDialog .msgCheck {
+  /* the colors of the burst: cream wouldn't show on the card */
+  --pop: var(--deep);
+  position: relative;
+  color: var(--gold);
+}
+.formDialog .msgCheck svg {
+  display: block;
   width: 60px;
   height: 60px;
   fill: none;

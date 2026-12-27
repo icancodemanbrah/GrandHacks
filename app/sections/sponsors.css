@@ -415,23 +415,43 @@ a.face:focus-visible {
 .compare summary::-webkit-details-marker {
   display: none;
 }
+/* a plus that turns into a minus */
 .compare summary:after {
-  content: "+";
+  content: "";
   flex: none;
   width: 36px;
   height: 36px;
   border: 1.5px solid;
   border-radius: 50%;
-  font-size: 24px;
-  line-height: 32px;
-  text-align: center;
-  transition: background-color 0.15s;
+  background:
+    linear-gradient(currentColor, currentColor) center / 13px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 13px no-repeat;
+  transition:
+    background-size 0.2s,
+    background-color 0.15s;
 }
 .compare[open] summary:after {
-  content: "–";
+  background-size:
+    13px 2px,
+    2px 0;
 }
-.compare summary:hover:after {
-  background: rgb(251 244 230 / 0.16);
+@media (hover: hover) {
+  .compare summary:hover:after {
+    background-color: rgb(251 244 230 / 0.16);
+  }
+}
+/* the bars are backgrounds, which high contrast modes drop */
+@media (forced-colors: active) {
+  .compare summary:after {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+/* there's more of it to unfold than an answer */
+@media (prefers-reduced-motion: no-preference) {
+  .compare::details-content {
+    transition-duration: 0.45s;
+  }
 }
 .compare table {
   width: 100%;
@@ -454,6 +474,21 @@ a.face:focus-visible {
   width: 17%;
   vertical-align: bottom;
   font-weight: 600;
+}
+/* the tier names stay in sight under the bar, except on a phone held sideways, which has no room to spare */
+@media (min-height: 500px) {
+  .compare thead th {
+    position: sticky;
+    top: 56px;
+    z-index: 1;
+    background: url("/media/canvas.webp") 0 0 / 96px var(--sky);
+    box-shadow: 0 1px rgb(251 244 230 / 0.2);
+  }
+}
+@media (max-width: 720px) {
+  .compare thead th {
+    top: 48px;
+  }
 }
 .compare thead th:first-child {
   width: auto;

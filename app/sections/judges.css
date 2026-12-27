@@ -74,7 +74,8 @@
   object-fit: cover;
   border-radius: 999px 999px 0 0;
   background: var(--fog);
-  transition: translate 0.2s;
+  transform-origin: 50% 100%;
+  transition: scale 0.2s;
 }
 .tone-h {
   fill: #47150a;
@@ -147,8 +148,9 @@
 .judgeSoon .judgeLink {
   color: rgb(20 16 11 / 0.6);
 }
+/* grows from the bottom, so it stays on its card */
 a.judgeSeat:hover img {
-  translate: 0 -4px;
+  scale: 1.05;
 }
 a.judgeSeat .judgeLink {
   text-decoration: underline;
@@ -157,6 +159,15 @@ a.judgeSeat .judgeLink {
 }
 
 /* ---------- The open seat ---------- */
+.judgeOpen .judgeSeat {
+  cursor: pointer;
+}
+.judgeOpen :is(.judgePlate, .judgeChair path) {
+  transition:
+    fill 0.15s,
+    color 0.15s,
+    background-color 0.15s;
+}
 .judgeChair {
   position: relative;
   overflow: hidden;
@@ -192,7 +203,7 @@ a.judgeSeat .judgeLink {
 .judgeYou .tone-b {
   fill: var(--gold);
 }
-/* Reach for the button and someone takes the seat. Hover is kept to a mouse, because a touch screen
+/* Reach for the seat or the button and someone sits down. Hover is kept to a mouse, because a touch screen
    would leave them sitting there after the form closes. */
 .judges:has(.judgesCta:focus-visible) {
   --chair: var(--deep);
@@ -203,7 +214,7 @@ a.judgeSeat .judgeLink {
   --nudge: 4px;
 }
 @media (hover: hover) {
-  .judges:has(.judgesCta:hover) {
+  .judges:has(.judgesCta:hover, .judgeOpen .judgeSeat:hover) {
     --chair: var(--deep);
     --seam: #7d5715;
     --plate: var(--gold);
@@ -309,7 +320,9 @@ a.judgeSeat:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  a.judgeSeat:hover img,
+  a.judgeSeat:hover img {
+    scale: none;
+  }
   .judgesCta span {
     translate: none;
   }

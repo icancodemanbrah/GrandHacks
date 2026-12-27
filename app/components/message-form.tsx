@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { forms, links, overlay, panels, sponsors } from "../content";
 import { check, limits, methods, type Kind, type Method, type Problems } from "../lib/messages";
+import { pop } from "./pop";
 import "./message-form.css";
 
 // What a visitor has typed so far. The page holds it for the visit, so closing the form by mistake
@@ -87,7 +88,9 @@ export function MessageForm({
   const form = useRef<HTMLFormElement>(null),
     trap = useRef<HTMLInputElement>(null),
     send = useRef<HTMLButtonElement>(null),
-    thanks = useRef<HTMLHeadingElement>(null);
+    thanks = useRef<HTMLHeadingElement>(null),
+    // the card's height with the form in it
+    tall = useRef(0);
 
   const id = (field: string) => `${kind}-${field}`;
   const reach = { method: draft.method, value: draft.reach[draft.method] };
@@ -118,9 +121,22 @@ export function MessageForm({
     if (phase === "sent") thanks.current?.focus();
   }, [phase]);
 
+  // The thanks are much shorter than the form, so the card shrinks down to them.
+  useLayoutEffect(() => {
+    if (phase !== "sent" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = thanks.current!.closest("dialog")!;
+    card.animate(
+      { height: [tall.current + "px", card.offsetHeight + "px"] },
+      { duration: 400, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
+    );
+  }, [phase]);
+
   function focusFirst(p: Problems) {
     const first = order.find((f) => p[f]);
-    form.current?.querySelector<HTMLElement>(`[data-field="${first}"]`)?.focus();
+    const field = form.current?.querySelector<HTMLElement>(`[data-field="${first}"]`);
+    // focus alone only brings the box in, not its label and what's wrong with it
+    field?.focus({ preventScroll: true });
+    field?.closest(".msgField, .msgGroup")!.scrollIntoView();
   }
 
   async function submit(e: React.FormEvent) {
@@ -137,6 +153,8 @@ export function MessageForm({
       });
       if (res.ok) {
         setBy(value.reach.method === "other" ? value.reach.value : forms.by[value.reach.method]);
+        // gone if the form was closed while it was sending
+        tall.current = form.current?.closest("dialog")!.offsetHeight ?? 0;
         setPhase("sent");
         setDraft(() => blankDraft);
         return;
@@ -157,10 +175,13 @@ export function MessageForm({
   if (phase === "sent")
     return (
       <div className="msgThanks">
-        <svg className="msgCheck" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="24" r="22" />
-          <path d="M14 24.5 21 31.5 34.5 17" />
-        </svg>
+        {/* once the tick has drawn itself */}
+        <span className="msgCheck" aria-hidden="true" onAnimationEnd={(e) => pop(e.currentTarget, 0.55)}>
+          <svg viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="22" />
+            <path d="M14 24.5 21 31.5 34.5 17" />
+          </svg>
+        </span>
         <h2 id="dialog-title" ref={thanks} tabIndex={-1}>
           {forms.thanks}
         </h2>

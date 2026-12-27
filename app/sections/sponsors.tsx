@@ -1,4 +1,4 @@
-import { Fragment, useRef } from "react";
+import { Fragment } from "react";
 import { benefits, sponsorList, sponsors, tiers, type Panel } from "../content";
 import "./sponsors.css";
 
@@ -53,13 +53,6 @@ const fit = (img: HTMLImageElement | null) => {
 };
 
 export function Sponsors({ open }: { open: (panel: Panel) => void }) {
-  const cta = useRef<HTMLButtonElement>(null);
-  // Closing the form puts the focus back where it was. That should be this button, also from an open place,
-  // and in Safari, which doesn't focus a button when it's clicked.
-  const ask = () => {
-    cta.current?.focus({ preventScroll: true });
-    open("Sponsorship");
-  };
   return (
     <section id="sponsors" className="room sponsors" data-tone="deep" aria-labelledby="sponsors-title">
       <div className="wrap sponsorsHead">
@@ -68,7 +61,15 @@ export function Sponsors({ open }: { open: (panel: Panel) => void }) {
         </h2>
         <p className="text">{sponsors.text}</p>
         <div className="sponsorActs">
-          <button ref={cta} type="button" className="btn" onClick={ask}>
+          <button
+            type="button"
+            className="btn"
+            onClick={(e) => {
+              // Closing the form puts the focus back where it was, and Safari doesn't focus a button that's clicked.
+              e.currentTarget.focus({ preventScroll: true });
+              open("Sponsorship");
+            }}
+          >
             {sponsors.cta}
           </button>
           <a className="textLink" href={sponsors.prospectusFile} target="_blank" rel="noreferrer">
@@ -104,7 +105,7 @@ export function Sponsors({ open }: { open: (panel: Panel) => void }) {
                       if (!s)
                         // a shortcut for the pointer only: the button at the top does the same for everyone
                         return (
-                          <li key={n} className="place openPlace" style={at} aria-hidden="true" onClick={ask}>
+                          <li key={n} className="place openPlace" style={at} aria-hidden="true" onClick={() => open("Sponsorship")}>
                             <span className="face">
                               <span className="faceOpen">{sponsors.open}</span>
                             </span>
@@ -141,49 +142,51 @@ export function Sponsors({ open }: { open: (panel: Panel) => void }) {
         <div className="wrap">
           <details className="compare">
             <summary>{sponsors.compare}</summary>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">{sponsors.benefit}</th>
-                  {cash.map((t) => (
-                    <th key={t.name} scope="col">
-                      {t.name}
-                      <span>{t.price}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {benefits.map((b) => (
-                  <tr key={b.what}>
-                    <th scope="row">{b.what}</th>
-                    {cash.map((t, i) => {
-                      const has = i >= cash.findIndex((c) => c.name === b.from);
-                      return (
-                        <td key={t.name}>
-                          {has && b.amount?.[t.name] ? (
-                            b.amount[t.name]
-                          ) : (
-                            <>
-                              {has && (
-                                <svg viewBox="0 0 16 16" aria-hidden="true">
-                                  <path d="M3 8.5 6.5 12 13 4.5" />
-                                </svg>
-                              )}
-                              <span className="srOnly">{has ? sponsors.yes : sponsors.no}</span>
-                            </>
-                          )}
-                        </td>
-                      );
-                    })}
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{sponsors.benefit}</th>
+                    {cash.map((t) => (
+                      <th key={t.name} scope="col">
+                        {t.name}
+                        <span>{t.price}</span>
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>{sponsors.custom}</p>
-            <p>{sponsors.inKind}</p>
-            <p>{sponsors.minors}</p>
-            <p>{sponsors.nonprofit}</p>
+                </thead>
+                <tbody>
+                  {benefits.map((b) => (
+                    <tr key={b.what}>
+                      <th scope="row">{b.what}</th>
+                      {cash.map((t, i) => {
+                        const has = i >= cash.findIndex((c) => c.name === b.from);
+                        return (
+                          <td key={t.name}>
+                            {has && b.amount?.[t.name] ? (
+                              b.amount[t.name]
+                            ) : (
+                              <>
+                                {has && (
+                                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                                    <path d="M3 8.5 6.5 12 13 4.5" />
+                                  </svg>
+                                )}
+                                <span className="srOnly">{has ? sponsors.yes : sponsors.no}</span>
+                              </>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p>{sponsors.custom}</p>
+              <p>{sponsors.inKind}</p>
+              <p>{sponsors.minors}</p>
+              <p>{sponsors.nonprofit}</p>
+            </div>
           </details>
         </div>
       </div>
