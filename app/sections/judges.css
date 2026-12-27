@@ -12,16 +12,9 @@
   isolation: isolate;
   padding-bottom: 0;
 }
-.judgesSoon {
-  margin-top: 14px;
-  color: rgb(251 244 230 / 0.84);
-}
-/* The seats in the middle, and people filling whatever is left on both sides of them. */
 .judgesPanel {
-  --rise: calc(7 * var(--px)); /* how far the back row stands above the front one */
+  --rise: calc(7 * var(--px)); /* how far the back row stands above the seats */
   position: relative;
-  display: flex;
-  justify-content: center;
   margin-top: clamp(28px, 5svh, 52px);
   padding-top: var(--rise);
 }
@@ -32,36 +25,25 @@
   left: 50%;
   translate: -50% 0;
   opacity: 0.5;
-}
-.judgesSide {
-  position: relative;
-  z-index: -2;
-  flex: 1 1 0;
-  display: flex;
-  min-width: 0;
-  overflow: hidden;
-}
-.judgesSide:first-of-type {
-  justify-content: flex-end;
+  /* fades out behind the cards, however tall they are */
+  mask-image: linear-gradient(#000 45%, transparent 90%);
 }
 .judgeSeats {
+  --across: 6;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--rise) var(--gap);
-  max-width: calc(100% - 2 * var(--margin));
-  margin: 0;
-  padding: 0;
+  gap: 48px var(--gap);
+  max-width: 1900px;
+  margin: 0 auto;
+  padding: 0 var(--margin);
   list-style: none;
 }
 .judgeSeats li {
   position: relative;
   display: grid;
-  width: clamp(150px, 13vw, 210px);
+  width: calc((100% - (var(--across) - 1) * var(--gap)) / var(--across));
   padding-bottom: 12px;
-}
-.judgeSeats .judgeOpen {
-  width: max(14 * var(--px), 112px);
 }
 /* The tabletop. Each seat draws the whole width of it, so a row that isn't full still has a table. */
 .judgeSeats li:before {
@@ -89,8 +71,6 @@
   display: block;
   width: calc(14 * var(--px));
   height: calc(13 * var(--px));
-}
-.judgeSeat img {
   object-fit: cover;
   border-radius: 999px 999px 0 0;
   background: var(--fog);
@@ -120,48 +100,57 @@
 .tone-s {
   fill: #5a1b0d;
 }
-/* a folded card, leaning back a little */
+/* A name card: a name, what they do, and LinkedIn at the foot of it. */
 .judgePlate {
   position: relative;
-  isolation: isolate;
   display: grid;
-  align-content: center;
-  gap: 2px;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
   width: 100%;
   min-width: 0;
-  min-height: clamp(58px, 4.6vw, 76px);
-  margin-top: -6px;
-  padding: 14px 12px 10px;
+  padding: 14px 14px 10px;
+  border-radius: 5px;
+  background: var(--cream);
+  box-shadow: 0 9px 10px -4px rgb(20 16 11 / 0.45);
   color: var(--ink);
   font-size: 0.92em;
-  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.judgePlate:before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: 5px;
-  background: var(--cream);
-  box-shadow: 0 9px 10px -4px rgb(20 16 11 / 0.45);
-  transform: perspective(300px) rotateX(9deg);
-  transform-origin: 50% 100%;
-}
 .judgePlate strong {
   font-weight: 600;
 }
-.judgeLine {
-  font-size: 0.88em;
-  font-weight: 400;
+.judgeWork {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  font-size: 0.92em;
+}
+.judgeLink {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(20 16 11 / 0.16);
+  font-size: 0.92em;
+  font-weight: 600;
+}
+/* where a job title and a company will go */
+.judgeSoon .skel {
+  align-content: start;
+  justify-items: center;
+  margin-top: 5px;
+}
+.judgeSoon .skel i {
+  width: 78%;
+}
+.judgeSoon .judgeLink {
+  color: rgb(20 16 11 / 0.6);
 }
 a.judgeSeat:hover img {
   translate: 0 -4px;
 }
-a.judgeSeat:hover strong {
+a.judgeSeat .judgeLink {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
@@ -179,9 +168,9 @@ a.judgeSeat:hover strong {
   fill: var(--seam);
 }
 .judgeOpen .judgePlate {
+  grid-template-rows: 1fr;
+  align-items: center;
   color: var(--plate-ink);
-}
-.judgeOpen .judgePlate:before {
   border: 1.5px dashed var(--gold);
   background: var(--plate);
 }
@@ -284,14 +273,34 @@ a.judgeSeat:focus-visible {
   .judges {
     --px: 8px;
   }
-}
-@media (max-width: 720px) {
-  .judges {
-    --px: 6px;
+  .judgeSeats {
+    --across: 3;
   }
-  /* two across */
+}
+/* On a phone it's one long table that slides sideways, with the next seat showing at the edge. */
+@media (max-width: 720px) {
+  .judgesPanel {
+    padding-top: calc(var(--rise) - 8px);
+  }
+  .judgeSeats {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    /* room for the focus outline, which would be cut off here */
+    padding-top: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--margin);
+    scrollbar-width: none;
+    background: linear-gradient(#842a13, #96341a calc(100% - 4px), #cf6f4e 0) bottom / 100% var(--top) no-repeat;
+  }
   .judgeSeats li {
-    width: calc(50% - var(--gap) / 2);
+    flex: none;
+    width: max(40vw, 150px);
+    scroll-snap-align: start;
+  }
+  .judgeSeats li:before {
+    content: none;
   }
 }
 @media (max-width: 560px) {

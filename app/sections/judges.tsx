@@ -1,3 +1,4 @@
+import { Skeleton } from "../components/skeleton";
 import { judgeList, judges, type Panel } from "../content";
 import "./judges.css";
 
@@ -165,9 +166,7 @@ const bench = (first: number, count: number, deep: number) =>
     Array.from({ length: count }, (_, i) => people[(first + i) % people.length][Math.min(y, 12)]).join(""),
   );
 // Longer than any screen is wide, and cut off at its edges.
-const back = bench(3, 24, 15),
-  left = bench(0, 12, 8),
-  right = bench(5, 12, 8);
+const back = bench(3, 24, 20);
 
 function Figure({ art, className = "" }: { art: string[]; className?: string }) {
   const wide = art[0].length;
@@ -194,48 +193,80 @@ function Figure({ art, className = "" }: { art: string[]; className?: string }) 
   );
 }
 
-// The judges' table. Two rows of people run off both sides of the screen, standing in for judges who
-// haven't been announced. The open seat is in the middle of the front row, and confirmed judges sit
-// down beside it, each behind a name plate that links to their LinkedIn. The front of the table asks
-// who wants the seat.
+// The judges' table. Every seat has a name plate with room for a name, a job title, a company and a
+// LinkedIn link. Confirmed judges sit down first, people stand in for the ones still to come, and the
+// last seat is open. A row of people behind them runs off both sides of the screen. The front of the
+// table asks who wants the seat.
 export function Judges({ open }: { open: (panel: Panel) => void }) {
   const [before, hours, after] = judges.when;
+  // seats come in sixes, which fills every row whether it's six across or three
+  const soon = judges.more ? 5 - (judgeList.length % 6) : 0;
   return (
     <section id="judges" className="room judges" data-tone="steel" aria-labelledby="judges-title">
       <div className="wrap">
         <h2 className="head" id="judges-title">
           {judges.title}
         </h2>
-        {judges.more && <p className="text judgesSoon">{judges.soon}</p>}
       </div>
       <div className="judgesPanel">
         {judges.more && <Figure art={back} className="judgesBack" />}
-        <div className="judgesSide">{judges.more && <Figure art={left} />}</div>
-        {/* nothing to read in it until someone is confirmed: the button below says the open seat out loud */}
-        <ul className="judgeSeats" aria-label={judges.group} aria-hidden={judgeList.length === 0 || undefined}>
+        <ul className="judgeSeats" aria-label={judges.group}>
           {judgeList.map((j) => (
             <li key={j.linkedin}>
-              <a className="judgeSeat" href={j.linkedin} target="_blank" rel="noreferrer">
+              <a
+                className="judgeSeat"
+                href={j.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                // on a phone's sliding table, tabbing to a seat that's half off the edge brings it in
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible"))
+                    e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }}
+              >
                 <img src={j.photo} alt="" width={320} height={320} loading="lazy" decoding="async" />
                 <span className="judgePlate">
                   <strong>{j.name}</strong>
-                  <span className="judgeLine">{j.line}</span>
-                  <span className="srOnly">{judges.linkedin}</span>
+                  <span className="judgeWork">
+                    <span>{j.role}</span>
+                    <span>{j.company}</span>
+                  </span>
+                  <span className="judgeLink">
+                    {judges.linkedin}
+                    <span className="srOnly">{judges.newTab}</span>
+                  </span>
                 </span>
               </a>
             </li>
           ))}
+          {Array.from({ length: soon }, (_, i) => (
+            // read once: the rest only fill out the table
+            <li key={"soon" + i} className="judgeSoon" aria-hidden={i > 0 || undefined}>
+              <div className="judgeSeat">
+                <Figure art={people[(judgeList.length + i) % people.length]} />
+                <span className="judgePlate">
+                  <strong>{judges.soon}</strong>
+                  <Skeleton />
+                  <span className="judgeLink" aria-hidden="true">
+                    {judges.linkedin}
+                  </span>
+                </span>
+              </div>
+            </li>
+          ))}
+          {/* the button below says this out loud */}
           <li className="judgeOpen" aria-hidden="true">
             <div className="judgeSeat">
               <span className="judgeChair">
                 <Figure art={chair} />
                 <Figure art={you} className="judgeYou" />
               </span>
-              <span className="judgePlate">{judges.seat}</span>
+              <span className="judgePlate">
+                <strong>{judges.seat}</strong>
+              </span>
             </div>
           </li>
         </ul>
-        <div className="judgesSide">{judges.more && <Figure art={right} />}</div>
       </div>
       <div className="judgesTable">
         <div className="wrap judgesAsk">

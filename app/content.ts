@@ -261,27 +261,28 @@ export const sponsors = {
 
 /* ---------- Judges ---------- */
 // Add a judge once they've confirmed. `photo` is a square image in public/judges/ (about 320 × 320),
-// `line` is half a sentence, and `linkedin` is their full profile URL. The card links there.
-//   { name: "Ada Lovelace", line: "Engineer at Analytical Engines", photo: "/judges/ada.jpg", linkedin: "https://www.linkedin.com/in/…" },
-export type Judge = { name: string; line: string; photo: string; linkedin: string };
+// `role` is their job title, and `linkedin` is their full profile URL. The card links there.
+//   { name: "Ada Lovelace", role: "Engineer", company: "Analytical Engines", photo: "/judges/ada.jpg", linkedin: "https://www.linkedin.com/in/…" },
+export type Judge = { name: string; role: string; company: string; photo: string; linkedin: string };
 
 export const judgeList: Judge[] = [];
 
 export const judges = {
   title: "Meet the judges.",
   group: "Judges",
-  // Fills the table with people standing in for judges to come, and shows `soon` under the title.
+  // Fills the empty seats with people standing in for judges to come, with `soon` on their name plates.
   // Set it to false once the whole panel is announced.
   more: true,
-  soon: "We’ll introduce them here as they confirm.",
+  soon: "Announced soon",
   // on the plate at the empty seat
   seat: "Open seat",
   ask: "Want to judge student projects?",
   // [before, the hours, after]: judging, then the closing ceremony, as in `stamps` above
   when: ["Come from ", "10 AM to 1 PM", " on Sunday."],
   cta: "Apply to judge",
-  // read after the judge's name and line, for screen readers
-  linkedin: ". LinkedIn profile, opens in a new tab",
+  linkedin: "LinkedIn",
+  // read after "LinkedIn", for screen readers
+  newTab: " profile, opens in a new tab",
 };
 
 /* ---------- Questions ---------- */
