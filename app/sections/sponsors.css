@@ -34,25 +34,27 @@
   /* how wide it's painted: never less than a small desktop, so a phone sees the middle of it */
   --view: max(100vw, 1000px);
   --scene: calc(var(--view) * 0.5625);
+  /* what's left of the painting once its lowest part is cut off, to keep only --below under the ride */
+  --kept: calc(var(--scene) * (var(--ground) + var(--below)));
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* the ride's row is as high as what's painted behind it, so the name stays clear of roofs and towers */
+  grid-template: auto minmax(calc(var(--view) * var(--clear)), auto) / minmax(0, 1fr);
   justify-items: center;
-  /* the name in the sky, the ride down on the ground */
-  align-content: space-between;
-  min-height: calc(var(--scene) + var(--sky-room, 0px));
-  padding: max(56px, 6vw) 0 calc(var(--scene) * (1 - var(--ground)));
+  align-items: end;
+  padding: max(48px, 4.8vw) 0 calc(var(--scene) * var(--below));
   /* the flat colour each painting starts and ends in, measured from the bottom like the painting */
-  background: linear-gradient(var(--from) calc(100% - var(--scene) * 0.86), var(--to) calc(100% - var(--scene) * 0.16));
+  background: linear-gradient(var(--from) max(4%, 100% - var(--kept) * 0.86), var(--to) calc(100% - var(--kept) * 0.16));
 }
 .stopScene {
   position: absolute;
   left: 50%;
   bottom: 0;
   width: var(--view);
-  height: var(--scene);
+  height: min(100%, var(--kept));
   translate: -50% 0;
   object-fit: cover;
+  object-position: left 0 bottom calc(var(--kept) - var(--scene));
   mask: linear-gradient(transparent 2%, #000 22%, #000 90%, transparent 99%);
 }
 /* the clouds have no ground to keep, and go sooner */
@@ -63,21 +65,26 @@
 [data-ride="barge"] .stopScene {
   mask-image: linear-gradient(transparent 2%, #000 22%, #000 66%, transparent 98%);
 }
-/* Where each one stands: --ground is how far down the painting its underside sits. On a phone a ride runs
+/* Where each one stands: --ground is how far down the painting its underside sits, --below how much of the
+   painting is left under it, and --clear how high the painted things behind it reach. On a phone a ride runs
    past the edges of the screen, so its signs stay big enough to read, and --off puts them back in the middle. */
 [data-ride="airship"] {
   --from: var(--deep-sky);
   --to: #e9a77c;
-  --ground: 0.74;
+  --ground: 0.7;
+  --below: 0.12;
+  --clear: 0.18;
   --ride: min(140vw, var(--view) * 0.88);
   --off: 2.2%;
   --go: 3vw;
-  --rise: 24px;
+  --rise: 12px;
 }
 [data-ride="bridge"] {
   --from: #e9a77c;
   --to: #b9788a;
   --ground: 0.97;
+  --below: 0;
+  --clear: 0.3;
   /* both towers always in the picture */
   --ride: max(100vw, min(130vw, 900px));
   --label: var(--ink);
@@ -87,8 +94,8 @@
   --from: #b9788a;
   --to: #5c5f86;
   --ground: 0.808;
-  /* the houses reach high, so there's more sky above them for the name */
-  --sky-room: 9vw;
+  --below: 0.1;
+  --clear: 0.332;
   --ride: min(122vw, var(--view) * 0.66);
   --go: -7vw;
   --label: var(--ink);
@@ -98,8 +105,8 @@
   --from: #5c5f86;
   --to: #244f66;
   --ground: 0.8;
-  /* the Transamerica Pyramid would reach into the text */
-  --sky-room: 44px;
+  --below: 0.1;
+  --clear: 0.28;
   --ride: min(144vw, var(--view) * 0.76);
   --off: 1.7%;
   --go: 7vw;
@@ -107,7 +114,9 @@
 [data-ride="barge"] {
   --from: #244f66;
   --to: var(--sky);
-  --ground: 0.78;
+  --ground: 0.76;
+  --below: 0.1;
+  --clear: 0.245;
   --ride: min(146vw, var(--view) * 0.84);
   --off: 1.4%;
   --go: -3vw;
@@ -331,7 +340,7 @@ a.face:focus-visible {
   left: 50%;
   bottom: 0;
   width: max(130vw, 1200px);
-  aspect-ratio: 3;
+  aspect-ratio: 3.6;
   translate: -50% 50%;
   background: url("/media/sponsors/fog.webp") center / 100% 100% no-repeat;
   mix-blend-mode: screen;
@@ -347,7 +356,7 @@ a.face:focus-visible {
   z-index: 0;
   inset: auto;
   translate: none;
-  margin-block: calc(max(130vw, 1200px) / -6);
+  margin-block: calc(max(130vw, 1200px) / -7.2);
 }
 :is([data-ride="cablecar"], [data-ride="ferry"]) .ride:has(+ .fogBetween) > img {
   mask: linear-gradient(#000 74%, transparent 95%);
@@ -466,6 +475,12 @@ a.face:focus-visible {
 }
 .compare p:last-child {
   margin-bottom: 28px;
+}
+/* the Transamerica Pyramid stands close enough to the text here to reach into it */
+@media (min-width: 480px) and (max-width: 1200px) {
+  [data-ride="ferry"] {
+    --clear: 0.33;
+  }
 }
 @media (max-width: 560px) {
   .compare table {
