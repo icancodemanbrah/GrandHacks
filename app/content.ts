@@ -121,7 +121,7 @@ export const SUNRISE = SUNDAY + 5 * 60 + 47; // 5:47 AM, June 13, 2027
 
 type Stamp = { at: number; until?: number; what: string };
 
-export const building = { at: 10 * 60, until: SUNDAY + 10 * 60, what: "Project building" };
+export const building = { at: 10 * 60, until: SUNDAY + 10 * 60, what: "Project building (24 hours)" };
 
 export const stamps: Stamp[] = [
   { at: 8 * 60 + 30, until: 9 * 60 + 15, what: "Check-in" },
@@ -141,15 +141,20 @@ export const stamps: Stamp[] = [
   { at: SUNDAY + 13 * 60, what: "Event ends" },
 ];
 
-// Headings are [before, accent word, after]; the middle word is set in the accent serif.
+// The four columns under the bridge. Each starts at its time and runs until the next one does.
+export const chapters = [
+  { name: "Saturday morning", from: 0 },
+  { name: "Saturday afternoon", from: 12 * 60 },
+  { name: "Saturday night", from: 19 * 60 },
+  { name: "Sunday", from: SUNDAY + 8 * 60 },
+];
+
 export const schedule = {
-  // describes each painting, for search engines
-  scene: (period: string) =>
-    `Painting of the San Francisco Ferry Building clock tower ${period === "morning" ? "in the morning" : period === "day" ? "by day" : `at ${period}`}`,
-  title: ["You stay the ", "night", "."],
+  scene: "Painting of the whole Golden Gate Bridge standing in San Francisco fog",
+  title: "You stay the night.",
+  dates: "Saturday, June 12 to Sunday, June 13.",
   care: "Sleeping arrangements and the overnight supervision plan get published before the event.",
   careLink: "For parents",
-  build: "24 hours to build",
 };
 
 /* ---------- Prizes ---------- */

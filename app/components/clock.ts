@@ -1,4 +1,4 @@
-import { stamps, SUNRISE, SUNSET } from "../content";
+import { SUNRISE, SUNSET } from "../content";
 
 const ease = (k: number) => k * k * (3 - 2 * k);
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -21,14 +21,5 @@ export function clockAt(time: number) {
   const hour = Math.floor(time / 60) % 24;
   const digits = `${hour % 12 || 12}:${String(time % 60).padStart(2, "0")}`;
   const half = hour < 12 ? "AM" : "PM";
-  const day = time < 24 * 60 ? "Saturday" : "Sunday";
-  return { digits, half, day, text: `${digits} ${half}` };
-}
-
-// A stop that runs a whole day, the project build, shows only when it starts.
-export function stampTime({ at, until }: (typeof stamps)[number]) {
-  const start = clockAt(at);
-  if (until === undefined || until - at >= 24 * 60) return start.text;
-  const end = clockAt(until);
-  return `${start.half === end.half ? start.digits : start.text}–${end.text}`;
+  return { digits, half, text: `${digits} ${half}` };
 }

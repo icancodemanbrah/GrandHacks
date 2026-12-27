@@ -1,241 +1,121 @@
-/* One list, with a clock beside it that shows the time of the row you've scrolled to. The heading and
-   the clock stay in view while the list goes by, and nothing is held longer than the list is tall. */
+/* The bridge standing in the fog this section is coloured as, over the weekend in four equal columns.
+   Under the heading there are two sizes of type and one kind of line. */
 .schedule {
-  --row: clamp(52px, 6.4svh, 80px);
-  --edge: clamp(28px, 4.6svh, 48px);
-  --soft: rgb(20 16 11 / 0.64);
-  padding-block: calc(56px + var(--edge)) clamp(56px, 8svh, 88px);
+  padding-block: clamp(84px, 11svh, 112px) clamp(56px, 8svh, 88px);
 }
 .scheduleGrid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px var(--gap);
 }
-.scheduleSide {
-  position: sticky;
-  top: calc(56px + var(--edge));
-  grid-column: 1 / span 5;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(20px, 3svh, 32px);
-  max-height: min(960px, 100svh - 56px - 2 * var(--edge));
-  container-type: inline-size;
+/* the heading starts on the first column, and the note beside it on the third */
+.scheduleHead > * {
+  grid-column: span 2;
 }
-.scheduleHead {
-  display: grid;
-  gap: 10px;
-}
-.scheduleHead .small {
-  max-width: 27em;
-  color: var(--soft);
+.scheduleHead p {
+  align-self: end;
+  max-width: 34em;
+  text-wrap: pretty;
 }
 .scheduleHead .textLink {
-  padding-block: 2px;
-  color: var(--ink);
+  padding-block: 0;
 }
 
-/* ---------- The clock tower ---------- */
-.towerFrame {
+/* ---------- The bridge ---------- */
+/* The painting has no background of its own. Its ends go off into the fog. */
+.span {
+  --edge: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   position: relative;
-  /* as tall as shows some sky beside the tower, or as tall as there is room for */
-  flex: 0 1 130cqi;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #8fa3b4;
-  container-type: size;
+  max-width: 2000px;
+  margin: clamp(20px, 3.4svh, 40px) auto 0;
+  -webkit-mask: var(--edge);
+  mask: var(--edge);
 }
-/* The picture covers its frame. It hangs from the top, spire and all, and moves up only when the frame
-   is too short to show the whole dial. */
-.tower {
-  /* a little over, so no sliver of the picture beneath shows along the edge */
-  --h: calc(max(125cqw, 100cqh) + 4px);
-  position: absolute;
-  top: min(0px, 100cqh - 0.77 * var(--h));
-  left: 50%;
-  height: var(--h);
-  aspect-ratio: 4 / 5;
-  translate: -50% 0;
+.span img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.tower img {
+/* on the road, behind the cables and the towers */
+.spanBus {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.9s;
+  transform: translateX(40%);
 }
-.tower img[data-on] {
-  opacity: 1;
-}
-/* Marks and hands only, laid over the blank dial in the paintings. It's in the same place in all four. */
-.dial {
+.spanBus svg {
   position: absolute;
-  top: 59.43%;
-  left: 50.07%;
-  width: 32.3%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  fill: none;
-  stroke: var(--ink);
+  bottom: 26.7%;
+  height: clamp(10px, 0.95vw, 18px);
 }
-.dialPin {
-  fill: var(--ink);
-  stroke: none;
+/* It drives over as the page scrolls past. A browser that can't do that leaves it parked. */
+@supports (animation-timeline: view()) {
+  .spanBus {
+    animation: cross linear both;
+    animation-timeline: view();
+  }
 }
-.hand {
-  stroke-linecap: round;
-  transition: rotate 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+@keyframes cross {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
-/* ---------- The list ---------- */
-.agenda {
-  --pill: 14px;
-  --when: clamp(190px, 14.4vw, 260px);
-  grid-column: 7 / -1;
-  /* the times line up with the page, and only the lit row's pill hangs outside */
-  margin-left: calc(-1 * var(--pill));
+/* ---------- The weekend ---------- */
+.chapter h3 {
+  padding-bottom: 14px;
+  font-size: clamp(21px, 1.6vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
-.agenda ol {
+.chapter ol {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.agenda h3,
-.agenda li {
+.chapter li {
   display: grid;
-  align-items: center;
-  min-height: var(--row);
+  grid-template-columns: 4.3em minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 12px;
+  border-top: 1px solid rgb(20 16 11 / 0.24);
+  font-size: clamp(15px, 1.15vw, 21px);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
 }
-.agenda h3 {
-  padding-left: var(--pill);
-  font-size: clamp(17px, 1.2vw, 22px);
-  font-weight: 600;
-}
-/* the first day lines up with the heading beside it, and the next sits closer to its own rows */
-.agenda > :first-child h3 {
-  min-height: 0;
-  padding-bottom: 12px;
-}
-.agenda > :not(:first-child) h3 {
-  align-items: end;
-  padding-bottom: 8px;
-}
-.agenda li {
-  /* wider only if the time needs it, when someone has enlarged or spaced out their text */
-  grid-template-columns: minmax(var(--when), max-content) minmax(0, 1fr);
-  column-gap: 6px;
-  padding-block: 6px;
-  color: var(--soft);
-  transition: color 0.25s;
-}
-.agendaTime {
-  justify-self: start;
-  padding: 0.45em var(--pill);
-  border-radius: 100px;
-  font-size: clamp(15px, 1.1vw, 19px);
-  font-weight: 500;
+.chapter li span {
+  color: rgb(20 16 11 / 0.68);
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  white-space: nowrap;
-  transition: background-color 0.25s;
 }
-.agenda p {
-  font-size: clamp(15px, 1.1vw, 19px);
-  line-height: 1.15;
-  text-wrap: balance;
-}
-.agenda strong {
-  font-size: clamp(21px, 1.9vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-}
-.agenda strong:not(:last-child) {
-  margin-right: 0.35em;
-}
-.agenda p span {
-  display: inline-block;
-}
-/* Colour only: anything that changes the row's height would move the list and unlight it again. */
-.agenda [data-now] {
-  color: var(--ink);
-}
-.agenda [data-now] .agendaTime {
-  background: var(--gold);
-}
-
-@media (max-width: 1000px) {
-  .agenda {
-    --pill: 10px;
-    --when: 148px;
-  }
-  .agendaTime,
-  .agenda p {
-    font-size: 14px;
-  }
-  .agenda strong {
-    font-size: 19px;
-  }
-}
-/* On a phone the clock is a strip that stays under the bar while the list passes beneath it. A small
-   window that's wider than it is tall keeps the two columns, because the strip would fill it. */
-@media (max-width: 560px), (max-width: 720px) and (max-aspect-ratio: 1/1) {
-  .schedule {
-    padding-top: 84px;
-  }
+/* any narrower and the longest event would need a second line */
+@media (max-width: 1279px) {
   .scheduleGrid {
-    display: block;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .scheduleSide {
-    display: contents;
+  .chapter li {
+    font-size: 16px;
   }
   .scheduleHead {
-    padding-bottom: 20px;
-  }
-  .towerFrame {
-    position: sticky;
-    top: 48px;
-    z-index: 1;
-    /* never shorter than the dial, which is a third of the width */
-    height: max(clamp(180px, 30svh, 320px), 40vw);
-    margin-inline: calc(-1 * var(--margin));
-    border-radius: 0;
-  }
-  .agenda {
-    padding-top: 24px;
-  }
-  .agenda p span {
-    display: block;
+    row-gap: 16px;
   }
 }
-/* too short for a strip and a list */
-@media (max-width: 560px) and (max-height: 500px) {
-  .towerFrame {
-    display: none;
-  }
-}
-/* On a phone held sideways the heading scrolls away, to leave the clock the full height. */
-@media (min-width: 561px) and (max-height: 480px) {
+@media (max-width: 700px) {
   .scheduleGrid {
-    grid-template-rows: auto 1fr;
-  }
-  .scheduleSide {
-    display: contents;
-  }
-  .scheduleHead,
-  .towerFrame {
-    grid-column: 1 / span 5;
+    grid-template-columns: minmax(0, 1fr);
   }
   .scheduleHead {
-    padding-bottom: 20px;
+    row-gap: 14px;
   }
-  .towerFrame {
-    position: sticky;
-    top: 68px;
-    height: calc(100svh - 80px);
+  .scheduleHead > * {
+    grid-column: auto;
   }
-  .agenda {
-    grid-row: 1 / span 2;
+  /* closer in, on the middle of the bridge */
+  .span {
+    --edge: linear-gradient(90deg, transparent 17%, #000 23%, #000 77%, transparent 83%);
+    width: 150%;
+    margin-left: -25%;
   }
 }
