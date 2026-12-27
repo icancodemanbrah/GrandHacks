@@ -158,9 +158,8 @@ export const schedule = {
 };
 
 /* ---------- Prizes ---------- */
-// `prize` is what the award wins, as it should read on the page. Leave it "" to show "TBD".
-export type Place = { place: string; title: string; prize: string };
-export type Award = { icon: "chip" | "bulb" | "solo"; title: string; line: string; prize: string };
+// `prize` is the headline, like "$500", and `items` lists everything that comes with it. Leave `prize` "" to show `tba`.
+export type Award = { icon: "trophy" | "chip" | "bulb" | "solo"; title: string; line: string; prize: string; items: string[] };
 
 export const prizes = {
   title: "Six ways to win.",
@@ -169,23 +168,23 @@ export const prizes = {
   categories: "Category awards",
   total: "Total prize pool",
   pool: "$10K+",
-  tba: "TBD",
+  tba: "Announced soon",
   // Set true while the prizes below are made-up placeholders, and the page will say so.
   examples: false,
   examplesNote: "Example prizes, for layout only. The real list is announced soon.",
 };
 
-// In order of finish. The page stands them 2, 1, 3 like a podium, but they're read 1, 2, 3.
-export const places: Place[] = [
-  { place: "1", title: "1st place", prize: "" },
-  { place: "2", title: "2nd place", prize: "" },
-  { place: "3", title: "3rd place", prize: "" },
+// In order of finish.
+export const places: Award[] = [
+  { icon: "trophy", title: "1st place", line: "For the best project across all tracks.", prize: "", items: [] },
+  { icon: "trophy", title: "2nd place", line: "For the second best across all tracks.", prize: "", items: [] },
+  { icon: "trophy", title: "3rd place", line: "For the third best across all tracks.", prize: "", items: [] },
 ];
 
 export const awards: Award[] = [
-  { icon: "chip", title: "Best Hardware Hack", line: "For the best hardware or robotics project.", prize: "" },
-  { icon: "bulb", title: "Most Innovative Hack", line: "For the idea nobody else thought of.", prize: "" },
-  { icon: "solo", title: "Best Solo Hack", line: "For the best project built by one person.", prize: "" },
+  { icon: "chip", title: "Best Hardware Hack", line: "For the best hardware or robotics project.", prize: "", items: [] },
+  { icon: "bulb", title: "Most Innovative Hack", line: "For the idea nobody else thought of.", prize: "", items: [] },
+  { icon: "solo", title: "Best Solo Hack", line: "For the best project built by one person.", prize: "", items: [] },
 ];
 
 /* ---------- Sponsors ---------- */

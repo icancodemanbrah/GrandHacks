@@ -253,6 +253,15 @@ header.compact {
     opacity: 0.2;
   }
 }
+/* one pixel of the burst in components/pop.ts, in the middle of what it comes out of */
+.bit {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+}
 header nav {
   margin-left: auto;
   display: flex;
@@ -584,16 +593,7 @@ dialog[data-closing] {
   margin-inline: auto;
   padding-inline: var(--margin);
 }
-/* The display face, for the two giant headings below the hero: "You might win." and "You take it home." */
-.beat {
-  font: 700 min(12.2vw, 19.6svh, 232px)/0.84 var(--display);
-  letter-spacing: -0.025em;
-  text-transform: uppercase;
-}
-.beat span {
-  white-space: nowrap;
-}
-/* Every other heading */
+/* Section headings */
 .head {
   font: 500 clamp(36px, 4.4vw, 76px)/1.02 DM, Arial, sans-serif;
   letter-spacing: -0.045em;
@@ -902,12 +902,6 @@ dialog[data-closing] {
   }
   .room {
     padding-block: 92px 64px;
-  }
-  .beat {
-    font-size: 20.6vw;
-  }
-  .beat span {
-    display: block;
   }
 }
 /* a phone held sideways: the name on one line, and everything down to the countdown on the first screen */

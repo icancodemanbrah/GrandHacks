@@ -1,61 +1,72 @@
+"use client";
+import { useEffect, useRef } from "react";
 import { Pixel } from "../components/pixel";
+import { pop } from "../components/pop";
 import { awards, places, prizes } from "../content";
 import "./prizes.css";
 
-// Read like a prize board: the headline, the top three on a podium beside the category awards, each
-// with its prize, then a rule and the total, so the pool is the sum of what's above it.
+const rows = [
+  { label: prizes.top, list: places },
+  { label: prizes.categories, list: awards },
+];
+
+// Six cards, all built the same: what it's called, what it's for, and what it wins. First place pops when
+// it's first seen, and any card does when it's pointed at or tapped.
 export function Prizes() {
-  const prize = (p: string) => p || prizes.tba;
+  const burst = (card: Element) => pop(card.querySelector(".prizeIcon")!);
+  const cards = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const first = cards.current!.querySelector("li")!;
+    const watch = new IntersectionObserver(
+      ([{ isIntersecting }]) => {
+        if (!isIntersecting) return;
+        watch.disconnect();
+        burst(first);
+      },
+      { threshold: 0.8 },
+    );
+    watch.observe(first);
+    return () => watch.disconnect();
+  }, []);
   return (
     <section id="prizes" className="room prizes" data-tone="graphite" aria-labelledby="prizes-title">
-      <div className="wrap prizesGrid">
+      <div className="wrap" ref={cards}>
         <div className="prizesHead">
-          <h2 className="beat" id="prizes-title">
+          <h2 className="head" id="prizes-title">
             {prizes.title}
           </h2>
           <p className="text">{prizes.text}</p>
           {prizes.examples && <p className="prizesExample">{prizes.examplesNote}</p>}
+          <p className="prizesTotal">
+            <strong className="head">{prizes.pool}</strong>
+            <span>{prizes.total}</span>
+          </p>
         </div>
-
-        <div className="prizesTop">
-          <h3 className="prizesLabel">{prizes.top}</h3>
-          <ol className="podium">
-            {places.map((p) => (
-              <li key={p.place} data-place={p.place}>
-                <span className="podiumNum" aria-hidden="true">
-                  {p.place}
-                </span>
-                <span className="podiumWin">
-                  <strong>{prize(p.prize)}</strong>
-                  {p.title}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="prizesAwards">
-          <h3 className="prizesLabel">{prizes.categories}</h3>
-          <ul className="awardList">
-            {awards.map((a) => (
-              <li key={a.title}>
-                <span className="awardIcon">
+        {rows.map(({ label, list }) => (
+          <ul key={label} className="prizeCards" aria-label={label}>
+            {list.map((a) => (
+              <li
+                key={a.title}
+                onPointerEnter={(e) => e.pointerType === "mouse" && burst(e.currentTarget)}
+                onClick={(e) => burst(e.currentTarget)}
+              >
+                <h3>{a.title}</h3>
+                <p>{a.line}</p>
+                <span className="prizeIcon">
                   <Pixel name={a.icon} />
                 </span>
-                <span className="awardText">
-                  <h4>{a.title}</h4>
-                  <p>{a.line}</p>
-                </span>
-                <strong className="awardPrize">{prize(a.prize)}</strong>
+                <strong className={a.prize ? undefined : "prizeSoon"}>{a.prize || prizes.tba}</strong>
+                {a.items.length > 0 && (
+                  <ul>
+                    {a.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
-        </div>
-
-        <p className="prizesTotal">
-          <span>{prizes.total}</span>
-          <strong>{prizes.pool}</strong>
-        </p>
+        ))}
       </div>
     </section>
   );
