@@ -1,175 +1,173 @@
+import { Fragment, useRef } from "react";
 import { Accent } from "../components/accent";
-import { Pixel, type IconName } from "../components/pixel";
 import { benefits, sponsorList, sponsors, tiers, type Panel } from "../content";
 import "./sponsors.css";
-
-// the stand-in logos that drop into the open spots
-const marks: IconName[] = ["bulb", "chip", "rocket", "heart", "game", "star"];
 
 // what cash tiers get, smallest first, as in the prospectus
 const cash = tiers.filter((t) => t.name !== "Bridge Builders").reverse();
 
-export const listOf = (items: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(items);
+// The way down through the city, one stop per tier in the order of `tiers`: the painting behind it, and what
+// carries its logos. `size` is that picture's in pixels, `signs` are the blank signs painted on it, each
+// [left, top, width, height] in percent of the picture, and `across` is how many logos share one sign.
+type Stop = { scene: string; ride: string; size: [number, number]; signs: [number, number, number, number][]; across: number; afloat?: true };
+const stops: Stop[] = [
+  { scene: "sky", ride: "airship", size: [2000, 533], signs: [[20.48, 22.92, 54.72, 39.29]], across: 1 },
+  { scene: "gate", ride: "bridge", size: [2172, 1086], signs: [[20.88, 49.56, 27.06, 23.16], [52.06, 49.56, 27.02, 23.16]], across: 1 },
+  { scene: "hill", ride: "cablecar", size: [1754, 839], signs: [[11.63, 2.5, 77.25, 23.24]], across: 3 },
+  { scene: "bay", ride: "ferry", afloat: true, size: [2000, 708], signs: [[13.65, 48.23, 69.27, 24.9]], across: 4 },
+  { scene: "dock", ride: "barge", afloat: true, size: [2172, 450], signs: [[16.85, 31.78, 18.51, 48.22], [39.41, 31.78, 18.51, 48.22], [61.97, 31.78, 18.51, 48.22]], across: 1 },
+];
 
-export function Sponsors({
-  picks,
-  setPicks,
-  open,
-}: {
-  picks: string[];
-  setPicks: (next: (was: string[]) => string[]) => void;
-  open: (panel: Panel) => void;
-}) {
-  const toggle = (chip: string) =>
-    // kept in the order the chips are shown, whatever order they were pressed in
-    setPicks((was) => sponsors.chips.filter((c) => (c === chip ? !was.includes(c) : was.includes(c))));
-  // every open spot on the wall gets the next stand-in logo and the next beat in the stagger
-  let spot = 0;
+// Each tier with its rides, and on each ride its places: a signed sponsor, or a spot that's still open.
+// No tier has a limit: one with more sponsors than a ride can carry gets another airship, another bridge and so on.
+const city = tiers.map((t, i) => {
+  const signed = sponsorList.filter((s) => s.tier === t.name),
+    { signs, across, ...stop } = stops[i],
+    places = signs.flatMap(([x, y, w, h]) => Array.from({ length: across }, (_, n) => [x + (w / across) * n, y, w / across, h])),
+    rides = Math.max(1, Math.ceil(signed.length / places.length));
+  return {
+    ...t,
+    ...stop,
+    rides: Array.from({ length: rides }, (_, r) => places.map((at, n) => ({ at, sponsor: signed[r * places.length + n] }))),
+  };
+});
+
+// Logos come in every shape, so each is drawn to cover about the same area: the wider it is, the wider
+// it's drawn, by the square root of its proportions. The rest is `.face img` in the CSS.
+const fit = (img: HTMLImageElement | null) => {
+  if (img?.naturalHeight) img.style.setProperty("--wide", String(Math.sqrt(img.naturalWidth / img.naturalHeight)));
+};
+
+export function Sponsors({ open }: { open: (panel: Panel) => void }) {
+  const cta = useRef<HTMLButtonElement>(null);
+  // Closing the form puts the focus back where it was. That should be this button, also from an open place,
+  // and in Safari, which doesn't focus a button when it's clicked.
+  const ask = () => {
+    cta.current?.focus({ preventScroll: true });
+    open("Sponsorship");
+  };
   return (
-    <section id="sponsors" className="room sponsors" data-tone="steel" aria-labelledby="sponsors-title">
-      <div className="wrap sponsorsGrid">
-        <div className="sponsorsHead">
-          <h2 className="head" id="sponsors-title">
-            <Accent parts={sponsors.title} />
-          </h2>
-          <p className="text">{sponsors.text}</p>
-          <p className="text small">{sponsors.nonprofit}</p>
+    <section id="sponsors" className="room sponsors" data-tone="deep" aria-labelledby="sponsors-title">
+      <div className="wrap sponsorsHead">
+        <h2 className="head" id="sponsors-title">
+          <Accent parts={sponsors.title} />
+        </h2>
+        <p className="text">{sponsors.text}</p>
+        <div className="sponsorActs">
+          <button ref={cta} type="button" className="btn" onClick={ask}>
+            {sponsors.cta}
+          </button>
+          <a className="textLink" href={sponsors.prospectusFile} target="_blank" rel="noreferrer">
+            {sponsors.prospectus}
+            <span className="srOnly"> (PDF, opens in a new tab)</span>
+          </a>
         </div>
-        <a className="prospectus" href={sponsors.prospectusFile} target="_blank" rel="noreferrer">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13 M6.5 8.5h4 M6.5 11h4" />
-          </svg>
-          {sponsors.prospectus}
-          <span className="srOnly"> (PDF, opens in a new tab)</span>
-        </a>
+      </div>
 
-        {/* The wall: one row per tier, biggest first, each spot smaller than the tier above. */}
-        <div className="wall" role="group" aria-label={sponsors.tiersLabel}>
-          {tiers.map((t, rank) => {
-            const signed = sponsorList.filter((s) => s.tier === t.name),
-              left = Math.max(0, t.spots - signed.length),
-              id = "tier-" + rank;
-            return (
-              <div key={t.name} className="tier" data-rank={rank}>
-                <h3 className="tierHead" id={id}>
-                  <span className="tierName">{t.name}</span>
-                  <span className="tierPrice">{t.price}</span>
-                  <span className="tierRule" aria-hidden="true" />
-                  <span className="tierPerk">{t.perk}</span>
-                </h3>
-                <ul className="tierSpots" aria-labelledby={id}>
-                  {signed.map((s) => {
-                    const face = (
-                      <>
-                        {s.logo && <img src={s.logo} alt={`${s.name} logo`} loading="lazy" decoding="async" />}
-                        {s.name}
-                      </>
-                    );
-                    return (
-                      <li key={s.name} className="sponsor">
-                        {s.url ? (
-                          <a href={s.url} target="_blank" rel="noreferrer">
-                            {face}
-                          </a>
-                        ) : (
-                          <span>{face}</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                  {left > 0 && <li className="srOnly">{sponsors.openSpots}</li>}
-                  {Array.from({ length: left }, (_, i) => {
-                    const n = spot++;
-                    return (
-                      <li key={"open" + i} className="openSpot" aria-hidden="true" style={{ "--i": n } as React.CSSProperties}>
-                        <span className="slotText">{sponsors.open}</span>
-                        <span className="slotLogo">
-                          <Pixel name={marks[n % marks.length]} />
-                          <i />
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-
-        <details className="compare">
-          <summary>{sponsors.compare}</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{sponsors.benefit}</th>
-                {cash.map((t) => (
-                  <th key={t.name} scope="col">
-                    {t.name}
-                    <span>{t.price}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {benefits.map((b) => (
-                <tr key={b.what}>
-                  <th scope="row">{b.what}</th>
-                  {cash.map((t, i) => {
-                    const has = i >= cash.findIndex((c) => c.name === b.from);
-                    return (
-                      <td key={t.name}>
-                        {has && b.amount?.[t.name] ? (
-                          b.amount[t.name]
-                        ) : (
-                          <>
-                            {has && (
-                              <svg viewBox="0 0 16 16" aria-hidden="true">
-                                <path d="M3 8.5 6.5 12 13 4.5" />
-                              </svg>
-                            )}
-                            <span className="srOnly">{has ? sponsors.yes : sponsors.no}</span>
-                          </>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p>{sponsors.inKind}</p>
-          <p>{sponsors.minors}</p>
-        </details>
-
-        {/* the way in, as the wall's last row: pick what to support, then reach out */}
-        <div className="sponsorPick">
-          <div className="pickChoose" role="group" aria-labelledby="sponsor-ask">
-            <h3 className="subhead" id="sponsor-ask">
-              {sponsors.ask}
-            </h3>
-            <div className="chips">
-              {sponsors.chips.map((c) => (
-                <button key={c} type="button" className="chip" aria-pressed={picks.includes(c)} onClick={() => toggle(c)}>
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path className="chipPlus" d="M8 3v10M3 8h10" />
-                    <path className="chipTick" d="M3 8.5 6.5 12 13 4.5" />
-                  </svg>
-                  {c}
-                </button>
-              ))}
+      {city.map((t, i) => {
+        const id = "tier-" + i;
+        return (
+          <div key={t.name} className="stop" data-ride={t.ride} role="group" aria-labelledby={id}>
+            <img className="stopScene" src={`/media/sponsors/${t.scene}.webp`} alt="" loading="lazy" decoding="async" />
+            <div className="stopHead">
+              <h3 id={id}>
+                {t.name} <span>{t.price}</span>
+              </h3>
+              <p>{t.perk}</p>
             </div>
-            <p className="chipSum" role="status">
-              {sponsors.picked}
-              <strong>{picks.length ? listOf(picks) : sponsors.none}</strong>
-            </p>
+            {t.rides.map((places, r) => (
+              <Fragment key={r}>
+                {r > 0 && <div className="fog fogBetween" aria-hidden="true" />}
+                <div className="ride" style={{ aspectRatio: t.size.join(" / ") }}>
+                  <img src={`/media/sponsors/${t.ride}.webp`} alt="" width={t.size[0]} height={t.size[1]} loading="lazy" decoding="async" />
+                  {t.afloat && r === t.rides.length - 1 && <img className="mirror" src={`/media/sponsors/${t.ride}.webp`} alt="" loading="lazy" decoding="async" />}
+                  <ul>
+                    {places.map(({ at: [left, top, width, height], sponsor: s }, n) => {
+                      const at = { left: left + "%", top: top + "%", width: width + "%", height: height + "%" };
+                      if (!s)
+                        // a shortcut for the pointer only: the button at the top does the same for everyone
+                        return (
+                          <li key={n} className="place openPlace" style={at} aria-hidden="true" onClick={ask}>
+                            <span className="face">
+                              <span className="faceOpen">{sponsors.open}</span>
+                            </span>
+                          </li>
+                        );
+                      const face = s.logo ? (
+                        <img src={s.logo} alt={s.name} ref={fit} onLoad={(e) => fit(e.currentTarget)} loading="lazy" decoding="async" />
+                      ) : (
+                        <span className="faceName">{s.name}</span>
+                      );
+                      return (
+                        <li key={n} className="place" style={at}>
+                          {s.url ? (
+                            <a className="face" href={s.url} target="_blank" rel="noreferrer">
+                              {face}
+                            </a>
+                          ) : (
+                            <span className="face">{face}</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                    {places.some((p) => !p.sponsor) && <li className="srOnly">{sponsors.openSpots}</li>}
+                  </ul>
+                </div>
+              </Fragment>
+            ))}
+            <div className="fog" aria-hidden="true" />
           </div>
-          <div className="pickSend">
-            <button type="button" className="btn sponsorCta" onClick={() => open("Sponsorship")}>
-              {sponsors.cta}
-              <span aria-hidden="true">→</span>
-            </button>
-            <p className="pickNote">{sponsors.custom}</p>
-          </div>
+        );
+      })}
+
+      <div className="sponsorsFoot">
+        <div className="wrap">
+          <details className="compare">
+            <summary>{sponsors.compare}</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{sponsors.benefit}</th>
+                  {cash.map((t) => (
+                    <th key={t.name} scope="col">
+                      {t.name}
+                      <span>{t.price}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {benefits.map((b) => (
+                  <tr key={b.what}>
+                    <th scope="row">{b.what}</th>
+                    {cash.map((t, i) => {
+                      const has = i >= cash.findIndex((c) => c.name === b.from);
+                      return (
+                        <td key={t.name}>
+                          {has && b.amount?.[t.name] ? (
+                            b.amount[t.name]
+                          ) : (
+                            <>
+                              {has && (
+                                <svg viewBox="0 0 16 16" aria-hidden="true">
+                                  <path d="M3 8.5 6.5 12 13 4.5" />
+                                </svg>
+                              )}
+                              <span className="srOnly">{has ? sponsors.yes : sponsors.no}</span>
+                            </>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>{sponsors.custom}</p>
+            <p>{sponsors.inKind}</p>
+            <p>{sponsors.minors}</p>
+            <p>{sponsors.nonprofit}</p>
+          </details>
         </div>
       </div>
     </section>

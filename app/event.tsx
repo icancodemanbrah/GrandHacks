@@ -260,7 +260,7 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
             <Tracks />
             <Schedule />
             <Prizes />
-            <Sponsors picks={picks} setPicks={setPicks} open={open} />
+            <Sponsors open={open} />
             <Judges open={open} />
             <FAQ open={open} />
           </>
@@ -284,6 +284,13 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
         }}
         onPointerDown={(e) => {
           pressed.current = e.target;
+        }}
+        onClickCapture={(e) => {
+          // the second click of the double-click that opened it neither closes it nor picks what's under it
+          if (e.detail > 1) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
         }}
         onClick={(e) => {
           if (!isMenu && e.target === dialog.current && pressed.current === dialog.current) close();

@@ -169,7 +169,7 @@
 .formDialog .msgChip:has(:checked) .msgDotOn {
   transform: none;
 }
-/* any number: the plus turns away and a tick draws itself in, as on the Sponsors chips */
+/* any number: the plus turns away and a tick draws itself in */
 .formDialog .msgPlusBar {
   transform-origin: 8px 8px;
   transition:

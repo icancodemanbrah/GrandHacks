@@ -184,18 +184,17 @@ export const awards: Award[] = [
 ];
 
 /* ---------- Sponsors ---------- */
-// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. `perk` is
-// the one line on the wall; everything a tier gets is in `benefits` below. `spots` is how many
-// open spots a tier draws, for the look of the wall only: no tier has a limit.
-export type Tier = { name: string; price: string; perk: string; spots: number };
+// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. `perk` is the
+// one line shown with the tier; everything it gets is in `benefits` below.
+export type Tier = { name: string; price: string; perk: string };
 
 export const tiers = [
-  { name: "Grand Partner / Venue Sponsor", price: "$5K or venue", perk: "“GrandHacks, presented by you”", spots: 1 },
-  { name: "Golden Gate", price: "$3K", perk: "A judge’s seat and your own named prize", spots: 2 },
-  { name: "Cable Car", price: "$1.5K", perk: "A table at the event and your logo on the shirt", spots: 3 },
-  { name: "Commuter", price: "$500", perk: "Your logo on the site and swag and stickers for hackers", spots: 4 },
+  { name: "Grand Partner / Venue Sponsor", price: "$5K or venue", perk: "“GrandHacks, presented by you”" },
+  { name: "Golden Gate", price: "$3K", perk: "A judge’s seat and your own named prize" },
+  { name: "Cable Car", price: "$1.5K", perk: "A table at the event and your logo on the shirt" },
+  { name: "Commuter", price: "$500", perk: "Your logo on the site and swag and stickers for hackers" },
   // in-kind partners, who give things instead of cash; the benefits are worked out with each one
-  { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits or swag instead of cash", spots: 3 },
+  { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits or swag instead of cash" },
 ] as const satisfies readonly Tier[];
 
 // The prospectus's table, row for row: keep the two the same. `from` is the smallest tier that gets it, and
@@ -224,8 +223,10 @@ export const benefits: { what: string; from: Cash; amount?: Partial<Record<Cash,
   { what: "“GrandHacks, presented by you”", from: "Grand Partner / Venue Sponsor" },
 ];
 
-// Add a sponsor once they've signed. `tier` is one of the tier names above (a typo fails the build), `logo` a small image in
-// public/sponsors/ (optional), and `url` their site (optional). They replace that tier's open spots.
+// Add a sponsor once they've signed. `tier` is one of the tier names above (a typo fails the build), `logo` their
+// full-colour logo in public/sponsors/ (optional; an SVG made for a light background, with no blank margin around
+// it, looks best), and `url` their site (optional). They take one of that tier's open spots, and the page sizes
+// the logo by itself.
 //   { name: "Acme", tier: "Golden Gate", logo: "/sponsors/acme.svg", url: "https://acme.com" },
 export type Sponsor = { name: string; tier: (typeof tiers)[number]["name"]; logo?: string; url?: string };
 
@@ -233,12 +234,11 @@ export const sponsorList: Sponsor[] = [];
 
 export const sponsors = {
   title: ["Sponsors make it ", "free", "."],
-  text: "GrandHacks is free for every student. Sponsors make that possible, covering food, hardware, and prizes for 200+ young builders in San Francisco.",
+  text: "They cover food, hardware, and prizes for 200+ young builders. In return, the city carries their name.",
   nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
   prospectus: "View the prospectus",
   prospectusFile: "/grandhacks-prospectus.pdf",
-  tiersLabel: "Sponsor tiers",
-  open: "Your company",
+  open: "Your logo",
   // read once per tier, in place of the open spots drawn there
   openSpots: "Open to sponsors",
   compare: "Compare what each tier gets",
@@ -249,10 +249,8 @@ export const sponsors = {
     "Giving in kind as a Bridge Builder? Your benefits depend on what you give, and we’ll work them out with you. Hosting us at your venue counts as Grand Partner.",
   minors: "Our hackers are minors, so we never share student contact details or resumes with sponsors.",
   custom: "Every tier is negotiable, and we can design a custom one with you.",
-  ask: "What would you like to support?",
+  // what a sponsor can offer to support, picked in the Sponsor form
   chips: ["Meals", "Prizes", "Hardware", "Workshops", "Swag", "Something else"],
-  picked: "You picked: ",
-  none: "nothing yet",
   cta: "Reach out to sponsor",
 };
 

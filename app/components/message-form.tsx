@@ -60,8 +60,8 @@ function Field({
   );
 }
 
-// The Contact, Sponsor or Judge form. The sponsor chips are the Sponsors section's own picks, so
-// what a visitor chose there is already chosen here, and a change here shows there too.
+// The Contact, Sponsor or Judge form. The sponsor chips are kept by the page, like the
+// drafts, so closing the form loses nothing.
 export function MessageForm({
   kind,
   draft,
