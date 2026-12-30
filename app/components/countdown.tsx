@@ -13,6 +13,25 @@ const UNITS = [
   ["Seconds", 1000],
 ] as const;
 
+// One digit that rolls down to the next. Adapted from 21st.dev's Animated Number (ikascom/animated-number),
+// in CSS so it doesn't need the Motion library.
+function Digit({ value }: { value: string }) {
+  const [{ now, was }, turn] = useState({ now: value, was: "" });
+  if (value !== now) turn({ now: value, was: now });
+  return (
+    <span className="digit">
+      <span key={now} className="digitIn">
+        {now}
+      </span>
+      {was && (
+        <span key={"was" + was} className="digitOut">
+          {was}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function Countdown() {
   // Null until mounted so the server render and first client render match.
   const [now, setNow] = useState<number | null>(null);
@@ -45,7 +64,10 @@ export function Countdown() {
         return (
           <div key={label} className="unit" aria-hidden="true">
             <span className="digits">
-              <span key={text}>{text}</span>
+              {/* counted from the right, so the ones stay the ones when a number gets shorter */}
+              {[...text].map((d, i) => (
+                <Digit key={text.length - i} value={d} />
+              ))}
             </span>
             <small>{label}</small>
           </div>

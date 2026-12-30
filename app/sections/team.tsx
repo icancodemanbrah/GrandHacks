@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
+import { Copy } from "../components/copy";
 import { Skeleton } from "../components/skeleton";
-import { email, links, organizers, team, type Organizer, type Panel } from "../content";
+import { copyEmail, email, links, organizers, team, type Organizer, type Panel } from "../content";
 import "./team.css";
 
 type Vars = React.CSSProperties;
@@ -130,9 +131,12 @@ export function Team({ open }: { open: (panel: Panel) => void }) {
           </div>
           <div className="teamReach">
             <h2 className="subhead">{team.contactTitle}</h2>
-            <a className="teamEmail" href={links.contact}>
-              {email}
-            </a>
+            <p className="teamMail">
+              <a className="teamEmail" href={links.contact}>
+                {email}
+              </a>
+              <Copy {...copyEmail} />
+            </p>
             <button type="button" className="textLink" onClick={() => open("Contact")}>
               {team.form}
             </button>

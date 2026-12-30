@@ -1,3 +1,4 @@
+import { CountUp } from "../components/count-up";
 import { Hang } from "../components/hang";
 import { NameTag } from "../components/name-tag";
 import { Pixel } from "../components/pixel";
@@ -39,7 +40,10 @@ export function About({ story, tell }: { story: Story; tell: Tell }) {
         <ul className="wrap stats">
           {about.stats.map(([n, label]) => (
             <li key={label}>
-              <strong>{n}</strong> {label}
+              <strong>
+                <CountUp text={n} />
+              </strong>{" "}
+              {label}
             </li>
           ))}
         </ul>

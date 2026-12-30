@@ -1,4 +1,5 @@
-import { footer, footerRows, type Panel } from "../content";
+import { copyEmail, footer, footerRows, links, type Panel } from "../content";
+import { Copy } from "./copy";
 
 // The status rows at the very bottom of both pages. Nothing links anywhere until it's live.
 export function Foot({ open }: { open: (panel: Panel) => void }) {
@@ -20,6 +21,7 @@ export function Foot({ open }: { open: (panel: Panel) => void }) {
               ) : (
                 status
               )}
+              {href === links.contact && <Copy {...copyEmail} />}
             </dd>
           </div>
         ))}

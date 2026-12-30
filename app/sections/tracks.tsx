@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Pixel } from "../components/pixel";
 import { tracks } from "../content";
 import "./tracks.css";
@@ -10,6 +10,14 @@ export function Tracks() {
   const [{ at, up }, setAt] = useState({ at: 0, up: false });
   const pick = (i: number) => setAt((was) => (was.at === i ? was : { at: i, up: i < was.at }));
   const mouse = useRef("");
+  const scrolled = useRef(-Infinity);
+  useEffect(() => {
+    const note = () => {
+      scrolled.current = performance.now();
+    };
+    window.addEventListener("scroll", note, { passive: true });
+    return () => window.removeEventListener("scroll", note);
+  }, []);
   const shown = tracks.rows[at];
   return (
     <section id="tracks" className="room tracks" data-tone="sky" aria-labelledby="tracks-title">
@@ -33,6 +41,8 @@ export function Tracks() {
                 const now = `${e.screenX},${e.screenY}`;
                 if (e.pointerType !== "mouse" || now === mouse.current) return;
                 mouse.current = now;
+                // A hand on the wheel nudges the mouse too, and the marker would jump to whatever row went by.
+                if (performance.now() - scrolled.current < 150) return;
                 pick(i);
               }}
             >

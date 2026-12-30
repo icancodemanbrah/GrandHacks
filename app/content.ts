@@ -11,6 +11,7 @@ export const links = {
 };
 
 export const email = links.contact.replace("mailto:", "");
+export const copyEmail = { text: email, label: "Copy email address", done: "Copied" };
 
 // Fill this in once the venue is confirmed. The parents' poster, "When and where is it?" and what
 // Google reads about the event all update from here.

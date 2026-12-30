@@ -40,6 +40,12 @@
 }
 
 /* ---------- Cards ---------- */
+/* how strong the light under the mouse is, registered so that it can fade */
+@property --glow {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
 /* The cards in a row share its four lines, so the prizes stay level however long the lists get. */
 .prizeCards {
   display: grid;
@@ -60,9 +66,25 @@
   padding: clamp(20px, 1.95vw, 36px);
   border: 1px solid color-mix(in srgb, var(--tint) 60%, transparent);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--tint) 8%, transparent);
+  background:
+    radial-gradient(
+      340px circle at var(--x, 50%) var(--y, 50%),
+      color-mix(in srgb, var(--tint) var(--glow), transparent),
+      transparent
+    ),
+    color-mix(in srgb, var(--tint) 8%, transparent);
+  transition:
+    --glow 0.4s,
+    border-color 0.4s;
   overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
+}
+/* only with a mouse: a touch screen would leave the last card tapped lit */
+@media (hover: hover) {
+  .prizeCards > li:hover {
+    --glow: 26%;
+    border-color: var(--tint);
+  }
 }
 .prizeCards > li > * {
   grid-column: 1 / -1;

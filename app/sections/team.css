@@ -282,6 +282,11 @@ a.teamTag:hover .teamCard {
   border-radius: 20px;
   background: var(--sky);
 }
+.teamMail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .teamEmail {
   padding-block: 10px;
   margin-block: -10px;

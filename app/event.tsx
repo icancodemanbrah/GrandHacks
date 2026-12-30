@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Foot } from "./components/foot";
 import { blankDraft, MessageForm, type Draft } from "./components/message-form";
+import { magnet } from "./components/magnet";
 import { Mark, Pixel } from "./components/pixel";
 import { About } from "./sections/about";
 import { FAQ } from "./sections/faq";
@@ -243,7 +244,7 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
           <i className="navLine" />
         </nav>
         {/* always in reach, so registering never depends on the hero card still being open */}
-        <button type="button" className="barRegister" onClick={() => open("Registration")}>
+        <button type="button" className="barRegister" {...magnet} onClick={() => open("Registration")}>
           {bar.register}
         </button>
         <button

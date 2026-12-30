@@ -40,6 +40,15 @@
   color: var(--cream);
   text-decoration-thickness: 2px;
 }
+/* close in, so it fits beside the address in half a phone's width */
+.foot .copy {
+  margin-inline: -8px -12px;
+}
+@media (min-width: 350px) {
+  .foot dd:has(.copy) {
+    white-space: nowrap;
+  }
+}
 .foot > .small {
   color: rgb(251 244 230 / 0.74);
 }

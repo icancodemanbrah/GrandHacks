@@ -11,9 +11,15 @@ const rows = [
 ];
 
 // Six cards, all built the same: what it's called, what it's for, and what it wins. First place pops when
-// it's first seen, and any card does when it's pointed at or tapped.
+// it's first seen, and any card does when it's pointed at or tapped. A light in the card's own color follows
+// the mouse, adapted from 21st.dev's Spotlight Card (preetsuthar17/spotlight-card).
 export function Prizes() {
   const burst = (card: Element) => pop(card.querySelector(".prizeIcon")!);
+  const light = (e: React.PointerEvent<HTMLElement>) => {
+    const card = e.currentTarget, { left, top } = card.getBoundingClientRect();
+    card.style.setProperty("--x", `${e.clientX - left}px`);
+    card.style.setProperty("--y", `${e.clientY - top}px`);
+  };
   const cards = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const first = cards.current!.querySelector("li")!;
@@ -48,6 +54,7 @@ export function Prizes() {
               <li
                 key={a.title}
                 onPointerEnter={(e) => e.pointerType === "mouse" && burst(e.currentTarget)}
+                onPointerMove={light}
                 onClick={(e) => burst(e.currentTarget)}
               >
                 <h3>{a.title}</h3>
