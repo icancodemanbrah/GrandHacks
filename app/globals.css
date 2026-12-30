@@ -162,27 +162,6 @@ header.compact {
     background-color 0.18s,
     color 0.18s;
 }
-/* How far down the page you are, along the bottom of the bar. After Magic UI's Scroll Progress. A browser that
-   can't tie it to the scroll never shows it. */
-@supports (animation-timeline: scroll()) {
-  body > header:after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--gold);
-    transform: scaleX(0);
-    transform-origin: 0 0;
-    animation: progress linear both;
-    animation-timeline: scroll(root);
-    pointer-events: none;
-  }
-}
-@keyframes progress {
-  to {
-    transform: none;
-  }
-}
 [data-tone="fog"] {
   --bar: var(--fog);
   --bar-ink: var(--ink);
@@ -898,7 +877,7 @@ dialog[data-closing] {
   opacity: 0;
   scale: 0.5;
 }
-.copy[data-copied] {
+.copy[data-copied="true"] {
   color: var(--gold);
 }
 .btn {
