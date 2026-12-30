@@ -138,12 +138,23 @@
   border-radius: 18px;
   background: rgb(8 24 30 / 0.34);
 }
+/* behind the words, in components/pixel-wave.tsx */
+.peekWave {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--gold);
+  pointer-events: none;
+}
 /* the words follow the marker; the icon builds itself where it is */
-.peekCard > :not(.peekIcon) {
+.peekCard > :not(.peekIcon, .peekWave) {
   --from: 8px;
   animation: peek-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.peekCard[data-up] > :not(.peekIcon) {
+.peekCard[data-up] > :not(.peekIcon, .peekWave) {
   --from: -8px;
 }
 @keyframes peek-in {

@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Pixel } from "../components/pixel";
+import { PixelWave } from "../components/pixel-wave";
 import { tracks } from "../content";
 import "./tracks.css";
 
@@ -59,6 +60,7 @@ export function Tracks() {
         {/* the same words as the row, drawn large; screen readers already have them */}
         <div className="trackPeek" aria-hidden="true">
           <div className="peekCard" data-up={up || undefined}>
+            <PixelWave on={at} />
             <Fragment key={shown.name}>
               <Pixel name={shown.icon} className="peekIcon" animate />
               <strong>{shown.name}</strong>
