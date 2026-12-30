@@ -128,9 +128,9 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
     let raf = 0;
     const look = () => {
       raf = 0;
-      const zone = zones.findLast((z) => z.getBoundingClientRect().top <= 40);
-      // the last section can be too short to ever reach the bar
       const ended = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      // the last section can be too short to ever reach the bar, or can stop just under it
+      const zone = zones.findLast((z) => z.getBoundingClientRect().top <= (ended ? 80 : 40));
       const here = ended ? zones.findLast((z) => z.tagName !== "FOOTER") : zone;
       const id = here?.closest("section[id]")?.id ?? (here ? "" : "top"),
         tone = zone?.dataset.tone ?? "hero";
