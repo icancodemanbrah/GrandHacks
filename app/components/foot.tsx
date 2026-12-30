@@ -15,7 +15,12 @@ export function Foot({ open }: { open: (panel: Panel) => void }) {
                   {status}
                 </button>
               ) : href ? (
-                <a href={href} download={href.endsWith(".ics") || undefined}>
+                <a
+                  href={href}
+                  download={href.endsWith(".ics") || undefined}
+                  // other sites only: the email and calendar rows stay in this tab
+                  {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                >
                   {link ?? footer.open}
                 </a>
               ) : (
