@@ -12,7 +12,7 @@ const rows = [
 
 const REST = 600; // ms the mouse has to stay put on a card before it pops
 
-// Six cards, all built the same: what it's called, what it's for, and what it wins. First place pops when
+// Seven cards, all built the same: what it's called, what it's for, and what it wins. First place pops when
 // it's first seen, and any card does when the mouse rests on it or it's tapped. A light in the card's own
 // color follows the mouse, adapted from 21st.dev's Spotlight Card (preetsuthar17/spotlight-card).
 export function Prizes() {

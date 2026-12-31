@@ -21,15 +21,13 @@ export function Tracks() {
   }, []);
   const shown = tracks.rows[at];
   return (
-    <section id="tracks" className="room tracks" data-tone="sky" aria-labelledby="tracks-title">
+    <section id="ideas" className="room tracks" data-tone="sky" aria-labelledby="tracks-title">
       <div className="wrap tracksGrid">
         <div className="tracksHead">
           <h2 className="head" id="tracks-title">
             {tracks.title}
           </h2>
-          <p className="tracksTheme">
-            <small>{tracks.label}</small> <strong>{tracks.theme}</strong>
-          </p>
+          <p className="tracksLead">{tracks.lead}</p>
         </div>
         <div className="trackRows" role="radiogroup" aria-label={tracks.group}>
           <i className="trackMark" />
@@ -48,9 +46,6 @@ export function Tracks() {
               }}
             >
               <input type="radio" name="track" checked={at === i} onChange={() => pick(i)} />
-              <span className="trackNum" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
               <Pixel name={t.icon} className="trackIcon" animate={at === i} />
               <strong>{t.name}</strong>
               <span className="trackLine">{t.line}</span>

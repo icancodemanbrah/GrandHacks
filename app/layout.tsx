@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: "GrandHacks | Free Overnight Student Hackathon in San Francisco",
   description:
-    "A free overnight hackathon for middle and high school students in San Francisco, June 12–13, 2027. 200+ hackers, teams of 1–5, six awards.",
+    "A free overnight hackathon for middle and high school students in San Francisco, June 12–13, 2027. 200+ hackers, teams of 1–5, seven awards.",
 };
 export default function RootLayout({
   children,

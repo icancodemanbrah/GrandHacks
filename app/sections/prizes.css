@@ -46,23 +46,23 @@
   inherits: false;
   initial-value: 0%;
 }
-/* The cards in a row share its four lines, so the prizes stay level however long the lists get. */
+/* The cards in a row share its five lines, so the prizes stay level however long the lists get. */
 .prizeCards {
   display: grid;
-  grid-template: repeat(3, auto) 1fr / repeat(3, minmax(0, 1fr));
+  grid-template: repeat(4, auto) 1fr / repeat(3, minmax(0, 1fr));
   column-gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .prizeCards + .prizeCards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: var(--gap);
 }
 .prizeCards > li {
   display: grid;
-  grid-row: span 4;
-  grid-template: subgrid / minmax(0, 1fr) auto;
-  column-gap: 16px;
+  grid-row: span 5;
+  grid-template: subgrid / minmax(0, 1fr);
   padding: clamp(20px, 1.95vw, 36px);
   border: 1px solid color-mix(in srgb, var(--tint) 60%, transparent);
   border-radius: 12px;
@@ -84,17 +84,17 @@
   .prizeCards > li:hover {
     border-color: var(--tint);
   }
+  /* or the light would wash them out */
+  .prizeCards > li:hover > :is(h3, strong) {
+    color: color-mix(in srgb, var(--tint), var(--cream));
+  }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .prizeCards > li:hover {
-    --glow: 26%;
+    --glow: 20%;
   }
 }
-.prizeCards > li > * {
-  grid-column: 1 / -1;
-}
 .prizeCards h3 {
-  grid-area: 1 / 1;
   font-size: clamp(20px, 1.6vw, 30px);
   font-weight: 600;
   line-height: 1.15;
@@ -102,6 +102,7 @@
 }
 .prizeCards > li > :is(h3, strong, .prizeIcon) {
   color: var(--tint);
+  transition: color 0.4s;
 }
 .prizeCards p,
 .prizeCards ul {
@@ -112,15 +113,25 @@
 }
 .prizeCards p {
   margin-top: 8px;
+  text-wrap: balance;
 }
 .prizeCards .prizeIcon {
   position: relative;
-  grid-area: 1 / 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: clamp(16px, 2.6svh, 24px);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tint) 16%, transparent);
+}
+.prizeIcon svg {
   width: 26px;
   height: 26px;
 }
 .prizeCards strong {
-  margin-top: clamp(28px, 5.4svh, 56px);
+  margin-top: clamp(16px, 2.6svh, 28px);
   font-size: clamp(30px, 3.3vw, 58px);
   font-weight: 500;
   line-height: 1;
@@ -128,7 +139,8 @@
 }
 /* no prize to shout about yet */
 .prizeCards .prizeSoon {
-  font-size: clamp(22px, 2.1vw, 36px);
+  font-size: clamp(16px, 1.2vw, 22px);
+  letter-spacing: -0.02em;
 }
 .prizeCards ul {
   display: grid;
@@ -163,15 +175,28 @@
   --tint: #dd8f5f;
 }
 .prizeCards + .prizeCards > :nth-child(1) {
-  --tint: #6fc0d0;
+  --tint: #e79ab4;
 }
 .prizeCards + .prizeCards > :nth-child(2) {
-  --tint: #b5a3ea;
+  --tint: #6fc0d0;
 }
 .prizeCards + .prizeCards > :nth-child(3) {
+  --tint: #b5a3ea;
+}
+.prizeCards + .prizeCards > :nth-child(4) {
   --tint: #93cb9b;
 }
 
+/* four across is too tight here, so the categories go two by two */
+@media (max-width: 1120px) {
+  .prizeCards + .prizeCards {
+    grid-template: none / repeat(2, minmax(0, 1fr));
+  }
+  /* a margin, since a row gap would open up inside the cards too */
+  .prizeCards + .prizeCards > :nth-child(n + 3) {
+    margin-top: var(--gap);
+  }
+}
 @media (max-width: 700px) {
   .prizesHead {
     grid-template-columns: minmax(0, 1fr);
@@ -181,11 +206,24 @@
     gap: 12px;
   }
   .prizeCards + .prizeCards {
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 12px;
+  }
+  .prizeCards + .prizeCards > :nth-child(n + 3) {
+    margin-top: 0;
   }
   .prizeCards > li {
     grid-row: auto;
-    grid-template-rows: none;
+    grid-template: none / auto minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  /* beside the words, or seven of them would make the page a lot longer */
+  .prizeCards .prizeIcon {
+    grid-row: 1 / span 4;
+    margin: 0;
+  }
+  .prizeCards > li > :not(.prizeIcon) {
+    grid-column: 2;
   }
   .prizesHead > *,
   .prizesHead .prizesTotal {
@@ -196,6 +234,6 @@
     margin-top: 14px;
   }
   .prizeCards strong {
-    margin-top: 24px;
+    margin-top: 14px;
   }
 }

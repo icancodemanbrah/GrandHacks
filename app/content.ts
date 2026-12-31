@@ -18,7 +18,7 @@ export const copyEmail = { text: email, label: "Copy email address", done: "Copi
 export const venue = { name: "", street: "", zip: "" };
 const venueLine = venue.name && [venue.name, venue.street, "San Francisco"].filter(Boolean).join(", ");
 
-export const sections = ["About", "Tracks", "Schedule", "Sponsors", "FAQ"];
+export const sections = ["About", "Ideas", "Schedule", "Sponsors", "FAQ"];
 
 // The bar and its menu.
 export const bar = {
@@ -34,11 +34,12 @@ export const bar = {
 /* ---------- About ---------- */
 export type Step = { icon: "team" | "laptop" | "demo" | "trophy"; title: string; line: string };
 
+// The theme is a secret until the day, so it stays out of this file too: everything here ships to the browser.
 const steps: Step[] = [
   { icon: "team", title: "Form a team", line: "Bring friends, find teammates there, or go solo." },
-  { icon: "laptop", title: "Build all night", line: "Software, hardware, or anything else that fits this year’s theme." },
+  { icon: "laptop", title: "Build all night", line: "Software, hardware, or anything else that fits the theme, revealed that day." },
   { icon: "demo", title: "Show the judges", line: "On Sunday, you demo what you made." },
-  { icon: "trophy", title: "Win an award", line: "There are six, including Best Hardware Hack and Best Solo Hack." },
+  { icon: "trophy", title: "Win an award", line: "There are seven, including Best Hardware Hack and Best Solo Hack." },
 ];
 
 // Dates, times and the full list of awards each have their own place on the page.
@@ -56,7 +57,8 @@ export const about = {
   ],
 };
 
-/* ---------- Tracks ---------- */
+/* ---------- Ideas ---------- */
+// Examples of what to build. Teams don’t sign up for one, so the page never calls these tracks.
 export type Track = {
   icon: "ai" | "code" | "chip" | "robot" | "game" | "rocket" | "heart" | "star";
   name: string;
@@ -65,22 +67,20 @@ export type Track = {
 };
 
 const trackRows: Track[] = [
-  { icon: "ai", name: "AI", line: "Models, agents, and smart tools." },
+  { icon: "ai", name: "AI/ML", line: "Models, agents, and smart tools.", also: "Also up for Best AI/ML Hack." },
   { icon: "code", name: "Software", line: "Apps, sites, and tools people use." },
   { icon: "chip", name: "Hardware", line: "Circuits, sensors, and gadgets.", also: "Also up for Best Hardware Hack." },
   { icon: "robot", name: "Robotics", line: "Machines that move, sense, and react.", also: "Also up for Best Hardware Hack." },
   { icon: "game", name: "Games", line: "Anything playable." },
   { icon: "rocket", name: "Entrepreneurship", line: "A product with a pitch behind it." },
   { icon: "heart", name: "Social good", line: "Fixes for problems in your community." },
-  { icon: "star", name: "Something else?", line: "Have a different angle on the theme? Surprise the judges." },
+  { icon: "star", name: "Something else?", line: "Have a different idea? Surprise the judges." },
 ];
 
 export const tracks = {
-  title: "Build anything that fits the theme.",
-  label: "This year’s theme",
-  // The theme is a secret until then, so it stays out of this file too: everything here ships to the browser.
-  theme: "Revealed on the day of the hackathon.",
-  group: "Tracks. Pick one to preview it",
+  title: "What can you build?",
+  lead: "Here are some ideas to get you started. You don’t have to pick one.",
+  group: "Project ideas. Pick one to preview it",
   rows: trackRows,
 };
 
@@ -160,11 +160,11 @@ export const schedule = {
 
 /* ---------- Prizes ---------- */
 // `prize` is the headline, like "$500", and `items` lists everything that comes with it. Leave `prize` "" to show `tba`.
-export type Award = { icon: "trophy" | "chip" | "bulb" | "solo"; title: string; line: string; prize: string; items: string[] };
+export type Award = { icon: "trophy" | "ai" | "chip" | "bulb" | "solo"; title: string; line: string; prize: string; items: string[] };
 
 export const prizes = {
-  title: "Six ways to win.",
-  text: "Every project is in the running for the top three, and three category awards go on top.",
+  title: "Seven ways to win.",
+  text: "Every project is in the running for the top three, and four category awards go on top.",
   top: "Top 3 overall",
   categories: "Category awards",
   total: "Total prize pool",
@@ -177,12 +177,13 @@ export const prizes = {
 
 // In order of finish.
 export const places: Award[] = [
-  { icon: "trophy", title: "1st place", line: "For the best project across all tracks.", prize: "", items: [] },
-  { icon: "trophy", title: "2nd place", line: "For the second best across all tracks.", prize: "", items: [] },
-  { icon: "trophy", title: "3rd place", line: "For the third best across all tracks.", prize: "", items: [] },
+  { icon: "trophy", title: "1st place", line: "For the best project overall.", prize: "", items: [] },
+  { icon: "trophy", title: "2nd place", line: "For the second best project overall.", prize: "", items: [] },
+  { icon: "trophy", title: "3rd place", line: "For the third best project overall.", prize: "", items: [] },
 ];
 
 export const awards: Award[] = [
+  { icon: "ai", title: "Best AI/ML Hack", line: "For the best AI or machine learning project.", prize: "", items: [] },
   { icon: "chip", title: "Best Hardware Hack", line: "For the best hardware or robotics project.", prize: "", items: [] },
   { icon: "bulb", title: "Most Innovative Hack", line: "For the idea nobody else thought of.", prize: "", items: [] },
   { icon: "solo", title: "Best Solo Hack", line: "For the best project built by one person.", prize: "", items: [] },
@@ -619,7 +620,7 @@ export const parentTopics: ParentTopic[] = [
       {
         id: "prizes",
         q: "Are there prizes?",
-        a: "Yes, $10K+ in prizes. There are six awards: first, second and third overall, Best Hardware Hack, Most Innovative Hack and Best Solo Hack. Every project can compete for the top three, whichever track it’s in, and winning doesn’t depend on experience.",
+        a: "Yes, $10K+ in prizes. There are seven awards: first, second and third overall, Best AI/ML Hack, Best Hardware Hack, Most Innovative Hack and Best Solo Hack. Every project can compete for the top three, whatever kind of project it is, and winning doesn’t depend on experience.",
         tbc: "the full list of prizes.",
         keys: "prize prizes award awards win winning winner winners judge judges judging trophy compete competition",
       },

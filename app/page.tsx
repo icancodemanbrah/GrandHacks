@@ -21,7 +21,7 @@ const event = {
   "@id": home + "#event",
   name: "GrandHacks Overnight",
   description:
-    "A free overnight hackathon for middle and high school students in San Francisco. 200+ hackers, teams of 1–5, six awards. No experience needed.",
+    "A free overnight hackathon for middle and high school students in San Francisco. 200+ hackers, teams of 1–5, seven awards. No experience needed.",
   startDate: "2027-06-12T08:30:00-07:00",
   endDate: "2027-06-13T13:00:00-07:00",
   eventStatus: "https://schema.org/EventScheduled",

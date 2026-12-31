@@ -20,25 +20,10 @@
 .tracksHead .head {
   font-size: clamp(32px, 3.3vw, 58px);
 }
-.tracksTheme {
+.tracksLead {
   max-width: 62em;
   font-size: clamp(16px, 1.1vw, 20px);
   line-height: 1.45;
-}
-.tracksTheme small {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: var(--gold);
-  color: var(--ink);
-  font-size: 12px;
-  vertical-align: 2px;
-}
-.tracksTheme strong {
-  /* drops under the label in one piece on a phone */
-  display: inline-block;
-  font-weight: 600;
 }
 .trackRows {
   grid-column: 1 / span 7;
@@ -51,7 +36,7 @@
 .trackRow {
   position: relative;
   display: grid;
-  grid-template-columns: 2.6em 40px minmax(7.5em, 0.9fr) minmax(0, 1.3fr);
+  grid-template-columns: 40px minmax(176px, 0.9fr) minmax(0, 1.3fr);
   align-items: center;
   gap: 0 18px;
   padding: 0 16px;
@@ -65,10 +50,6 @@
   margin: 0;
   opacity: 0;
   cursor: pointer;
-}
-.trackNum {
-  font: 18px/1 var(--pixel);
-  color: rgb(251 244 230 / 0.6);
 }
 .trackIcon {
   width: 36px;
@@ -111,10 +92,10 @@
     box-shadow: inset 4px 0 var(--gold);
   }
 }
-.trackRow :is(strong, .trackNum) {
+.trackRow strong {
   transition: color 0.18s;
 }
-.trackRow:has(input:checked) :is(strong, .trackNum) {
+.trackRow:has(input:checked) strong {
   color: var(--gold);
 }
 .trackRow:has(input:focus-visible) {
@@ -214,7 +195,6 @@
     min-height: 76px;
     padding: 16px 8px;
   }
-  .trackNum,
   .trackPeek {
     display: none;
   }
