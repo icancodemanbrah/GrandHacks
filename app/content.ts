@@ -163,10 +163,10 @@ export const schedule = {
 export type Award = { icon: "trophy" | "ai" | "chip" | "bulb" | "solo"; title: string; line: string; prize: string; items: string[] };
 
 export const prizes = {
-  title: "Seven ways to win.",
-  text: "Every project is in the running for the top three, and four category awards go on top.",
+  title: "What you can win.",
+  text: "Every project is up for the top three, and four tracks have their own prize.",
   top: "Top 3 overall",
-  categories: "Category awards",
+  categories: "Track prizes",
   total: "Total prize pool",
   pool: "$10K+",
   tba: "Announced soon",
