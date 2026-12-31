@@ -28,10 +28,6 @@
   --gold: #e8b44a;
   --deep: #a8771f;
   --pale: #f6dfa4;
-  --mark-gold: var(--gold);
-  --mark-top: var(--cream);
-  --mark-low: var(--pale);
-  --mark-orbit: var(--deep);
   --mono: Mono, "Courier New", monospace;
   --pad: clamp(14px, 1.3vw, 24px);
   /* Grounds below the hero are all sampled from the painting. */
@@ -1038,7 +1034,7 @@ dialog[data-closing] {
 }
 .tagLogo {
   width: 28cqw;
-  height: calc(28cqw * 44 / 62);
+  height: calc(28cqw * 341 / 545);
   border-radius: 2cqw;
   background: var(--ink);
   outline: 1.6cqw solid var(--ink);

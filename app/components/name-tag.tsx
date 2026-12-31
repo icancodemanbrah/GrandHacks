@@ -1,5 +1,5 @@
 import { cleanName, tag, type Story, type Tell } from "../content";
-import { Mark } from "./pixel";
+import { Mark } from "./mark";
 
 let ruler: CanvasRenderingContext2D | null | undefined;
 
