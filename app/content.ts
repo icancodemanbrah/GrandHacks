@@ -190,17 +190,18 @@ export const awards: Award[] = [
 ];
 
 /* ---------- Sponsors ---------- */
-// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. `perk` is the
-// one line shown with the tier; everything it gets is in `benefits` below.
-export type Tier = { name: string; price: string; perk: string };
+// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. What each one
+// gets is in `benefits` below. `spots` is how many logos fit across a tier's part of the wall; a tier with
+// more sponsors than that gets another row, so no tier has a limit.
+export type Tier = { name: string; price: string; spots: number };
 
 export const tiers = [
-  { name: "Grand Partner / Venue Sponsor", price: "$5K or venue", perk: "“GrandHacks, presented by you”" },
-  { name: "Golden Gate", price: "$3K", perk: "A judge’s seat and your own named prize" },
-  { name: "Cable Car", price: "$1.5K", perk: "A table at the event and your logo on the shirt" },
-  { name: "Commuter", price: "$500", perk: "Your logo on the site and swag and stickers for hackers" },
+  { name: "Grand Partner / Venue Sponsor", price: "$5K or venue", spots: 1 },
+  { name: "Golden Gate", price: "$3K", spots: 2 },
+  { name: "Cable Car", price: "$1.5K", spots: 3 },
+  { name: "Commuter", price: "$500", spots: 4 },
   // in-kind partners, who give things instead of cash; the benefits are worked out with each one
-  { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits or swag instead of cash" },
+  { name: "Bridge Builders", price: "In-kind", spots: 3 },
 ] as const satisfies readonly Tier[];
 
 // The prospectus's table, row for row: keep the two the same. `from` is the smallest tier that gets it, and
@@ -240,10 +241,11 @@ export const sponsorList: Sponsor[] = [];
 
 export const sponsors = {
   title: "Sponsors make it free.",
-  text: "They cover food, hardware, and prizes for 200+ young builders. In return, the city carries their name.",
+  text: "They cover food, hardware, and prizes for 200+ young builders.",
   nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)\u2060(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
   prospectus: "View the prospectus",
   prospectusFile: "/grandhacks-prospectus.pdf",
+  tiersLabel: "Sponsor tiers",
   open: "Your logo",
   // read once per tier, in place of the open spots drawn there
   openSpots: "Open to sponsors",
@@ -252,7 +254,7 @@ export const sponsors = {
   yes: "Included",
   no: "Not included",
   inKind:
-    "Giving in kind as a Bridge Builder? Your benefits depend on what you give, and we’ll work them out with you. Hosting us at your venue counts as Grand Partner.",
+    "Bridge Builders give hardware, food, cloud credits, or swag instead of cash. Your benefits depend on what you give, and we’ll work them out with you. Hosting us at your venue counts as Grand Partner.",
   minors: "Our hackers are minors, so we never share student contact details or resumes with sponsors.",
   custom: "Every tier is negotiable, and we can design a custom one with you.",
   // what a sponsor can offer to support, picked in the Sponsor form

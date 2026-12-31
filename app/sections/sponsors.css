@@ -1,260 +1,144 @@
-/* A way down through San Francisco at dusk, from the sky to the docks. Each stop is a painting that fades
-   into the next, with one painted thing in front of it that carries the tier's logos. */
 .sponsors {
-  isolation: isolate;
-  padding-bottom: 0;
+  --line: rgb(20 16 11 / 0.42);
+  /* a red deep enough to read on the thinnest fog */
+  --rust: #8f2d15;
+  --inset: clamp(12px, 1.25vw, 22px);
+  padding-block: 0 clamp(48px, 8svh, 88px);
+}
+/* Heading, the way in and the whole wall: one screen. The wall takes whatever height is left. */
+.sponsorsScreen {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  gap: clamp(18px, 3svh, 34px) 20px;
+  /* the second value keeps the spots from turning into tall slots on an upright tablet */
+  min-height: min(100svh, 72vw + 260px);
+  padding-block: calc(56px + clamp(20px, 3.6svh, 44px)) clamp(20px, 3.6svh, 40px);
 }
 .sponsorsHead {
   display: grid;
-  justify-items: center;
-  gap: clamp(12px, 2svh, 20px);
-  text-align: center;
+  gap: 8px;
 }
 .sponsorsHead .text {
-  max-width: 30em;
+  line-height: 1.4;
   text-wrap: balance;
 }
 .sponsorActs {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px 28px;
-  margin-top: 8px;
+  align-self: end;
+  gap: clamp(16px, 1.9vw, 28px);
 }
+/* no bigger than the button beside it */
 .sponsorActs .textLink {
   font-size: 17px;
 }
+/* the ink outline this would draw is too faint on the ground */
 .sponsorActs .btn:focus-visible {
   outline-color: var(--cream);
 }
 
-/* ---------- The stops ---------- */
-.stop {
-  /* how wide it's painted: never less than a small desktop, so a phone sees the middle of it */
-  --view: max(100vw, 1000px);
-  --scene: calc(var(--view) * 0.5625);
-  /* what's left of the painting once its lowest part is cut off, to keep only --below under the ride */
-  --kept: calc(var(--scene) * (var(--ground) + var(--below)));
+/* ---------- The wall: one slab, cut by fine lines ---------- */
+/* Seven columns wide, so a spot in either half of the bottom row is one column. */
+.wall {
   position: relative;
+  isolation: isolate;
+  grid-column: 1 / -1;
   display: grid;
-  /* the ride's row is as high as what's painted behind it, so the name stays clear of roofs and towers */
-  grid-template: auto minmax(calc(var(--view) * var(--clear)), auto) / minmax(0, 1fr);
-  justify-items: center;
-  align-items: end;
-  padding: max(48px, 4.8vw) 0 calc(var(--scene) * var(--below));
-  /* the flat colour each painting starts and ends in, measured from the bottom like the painting */
-  background: linear-gradient(var(--from) max(4%, 100% - var(--kept) * 0.86), var(--to) calc(100% - var(--kept) * 0.16));
+  grid-template-areas:
+    "grand grand grand gate gate gate gate"
+    "grand grand grand car car car car"
+    "commuter commuter commuter commuter build build build";
+  grid-template-rows: 1.28fr 1.08fr 0.94fr;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: clip;
+  border-radius: 14px;
+  color: var(--ink);
+  background: url("/media/canvas.webp") 0 0 / 96px #c4cfcc;
 }
-.stopScene {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: var(--view);
-  height: min(100%, var(--kept));
-  translate: -50% 0;
-  object-fit: cover;
-  object-position: left 0 bottom calc(var(--kept) - var(--scene));
-  mask: linear-gradient(transparent 2%, #000 22%, #000 90%, transparent 99%);
-}
-.stop > picture {
-  display: contents;
-}
-/* or it would take a place in the grid */
-.stop source {
-  display: none;
-}
-/* the phone's copy of each painting is only the middle of it, 56% of the width */
-@media (max-width: 560px) {
-  .stopScene {
-    width: calc(var(--view) * 0.56);
-  }
-}
-/* the clouds have no ground to keep, and go sooner */
-[data-ride="airship"] .stopScene {
-  mask-image: linear-gradient(transparent 2%, #000 22%, #000 74%, transparent 87%);
-}
-/* the water at the docks turns slowly into the next section's colour, with no fog to cover the change */
-[data-ride="barge"] .stopScene {
-  mask-image: linear-gradient(transparent 2%, #000 22%, #000 66%, transparent 98%);
-}
-/* Where each one stands: --ground is how far down the painting its underside sits, --below how much of the
-   painting is left under it, and --clear how high the painted things behind it reach. On a phone a ride runs
-   past the edges of the screen, so its signs stay big enough to read, and --off puts them back in the middle. */
-[data-ride="airship"] {
-  --from: var(--deep-sky);
-  --to: #e9a77c;
-  --ground: 0.7;
-  --below: 0.12;
-  --clear: 0.18;
-  --ride: min(140vw, var(--view) * 0.88);
-  --off: 2.2%;
-  --go: 3vw;
-  --rise: 12px;
-}
-[data-ride="bridge"] {
-  --from: #e9a77c;
-  --to: #b9788a;
-  --ground: 0.97;
-  --below: 0;
-  --clear: 0.3;
-  /* both towers always in the picture */
-  --ride: max(100vw, min(130vw, 900px));
-  --label: var(--ink);
-  --price: var(--ink);
-}
-[data-ride="cablecar"] {
-  --from: #b9788a;
-  --to: #5c5f86;
-  --ground: 0.808;
-  --below: 0.1;
-  --clear: 0.332;
-  --ride: min(122vw, var(--view) * 0.66);
-  --go: -7vw;
-  --label: var(--ink);
-  --price: var(--ink);
-}
-[data-ride="ferry"] {
-  --from: #5c5f86;
-  --to: #244f66;
-  --ground: 0.8;
-  --below: 0.1;
-  --clear: 0.28;
-  --ride: min(144vw, var(--view) * 0.76);
-  --off: 1.7%;
-  --go: 7vw;
-}
-[data-ride="barge"] {
-  --from: #244f66;
-  --to: var(--sky);
-  --ground: 0.71;
-  --below: 0.1;
-  --clear: 0.245;
-  --ride: min(146vw, var(--view) * 0.84);
-  --off: 1.4%;
-  --go: -3vw;
-}
-.stopHead {
-  position: relative;
-  /* clear of the fog from the stop above */
-  z-index: 2;
-  display: grid;
-  gap: 6px;
-  margin-bottom: clamp(20px, 3vw, 52px);
-  padding-inline: var(--margin);
-  color: var(--label, var(--cream));
-  text-align: center;
-}
-.stopHead h3 {
-  font-size: clamp(32px, 4vw, 72px);
-  line-height: 1.04;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-.stopHead h3 span {
-  font: 700 1.08em/1 var(--display);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  color: var(--price, var(--pale));
-}
-.stopHead p {
-  font-weight: 500;
-  text-wrap: balance;
-}
-.ride {
-  position: relative;
-  width: var(--ride);
-  translate: var(--off, 0);
-}
-/* a second car, ferry and so on, when a tier has more sponsors than one can carry */
-.fogBetween + .ride {
-  margin-top: clamp(20px, 3vw, 48px);
-}
-.ride > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-/* the bridge's name hangs in the open sky between its towers, over the dip of the cable */
-[data-ride="bridge"] .stopHead + .ride {
-  margin-top: calc(var(--ride) * -0.17);
-}
-/* and its towers go down into the fog */
-[data-ride="bridge"] .ride > img {
-  mask: linear-gradient(#000 88%, transparent 99%);
-}
-/* a lit haze, so the name reads over the darker clouds */
-[data-ride="bridge"] .stopHead:before {
+/* The fog: two banks drifting past each other, behind the names, the lines and the logos. Each moves by
+   exactly one tile of the picture, which joins up with itself, so it never jumps. */
+.wall:before,
+.wall:after {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -50% 0;
-  background: radial-gradient(closest-side, rgb(255 222 180 / 0.8), rgb(255 222 180 / 0.5) 50%, transparent);
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--tile));
+  background: url("/media/fog.webp") 0 0 / var(--tile) 100%;
+  animation: drift 70s linear infinite;
 }
-/* what stands on the water is mirrored in it */
-.ride > .mirror {
-  position: absolute;
-  top: 0;
-  opacity: 0.26;
-  /* flipped down over its own waterline */
-  scale: 1 -0.55;
-  transform-origin: 50% 100%;
-  filter: blur(5px);
-  /* only the hull: further down, the water painted in the scene does it better */
-  mask: linear-gradient(transparent 73%, #000);
-  pointer-events: none;
+.wall:before {
+  --tile: 1500px;
 }
-/* All but the bridge travel a little as they're scrolled past. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .stop {
-      view-timeline: --stop;
-    }
-    :is([data-ride="airship"], [data-ride="cablecar"], [data-ride="ferry"], [data-ride="barge"]) .ride {
-      animation: travel linear both;
-      animation-timeline: --stop;
-    }
-    .fog {
-      animation: drift linear both;
-      animation-timeline: --stop;
-    }
-  }
-}
-@keyframes travel {
-  from {
-    transform: translate(var(--go), var(--rise, 0px));
-  }
-  to {
-    transform: translate(calc(-1 * var(--go)), calc(-1 * var(--rise, 0px)));
-  }
+.wall:after {
+  --tile: 2300px;
+  background-position-x: 700px;
+  animation-duration: 150s;
+  animation-direction: reverse;
 }
 @keyframes drift {
-  from {
-    transform: translateX(-6%);
-  }
   to {
-    transform: translateX(6%);
+    transform: translateX(calc(-1 * var(--tile)));
   }
 }
-.ride ul {
+.tier {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 0 solid var(--line);
+}
+.tier:nth-child(1) {
+  grid-area: grand;
+}
+.tier:nth-child(2) {
+  grid-area: gate;
+}
+.tier:nth-child(3) {
+  grid-area: car;
+}
+.tier:nth-child(4) {
+  grid-area: commuter;
+}
+.tier:nth-child(5) {
+  grid-area: build;
+}
+.tierHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6em;
+  padding: 13px var(--inset) 8px;
+  font-size: clamp(16px, 1.25vw, 21px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.tierPrice {
+  font: 700 1.3em/1 var(--display);
+  letter-spacing: 0;
+  color: var(--rust);
+}
+
+/* ---------- The spots: a sponsor's logo, or the space kept for one ---------- */
+.spots {
+  display: grid;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   margin: 0;
   padding: 0;
   list-style: none;
+  /* cuts off the lines along the outer edge */
+  overflow: clip;
 }
-
-/* ---------- The places on a sign: a sponsor's logo, or the space kept for one ---------- */
-.place {
-  position: absolute;
+.spot {
   container-type: inline-size;
-  /* the painted sign's own colour, for when the logo loads before the painting */
-  background: var(--cream);
-}
-.place + .place {
-  border-left: 1px solid rgb(20 16 11 / 0.17);
-}
-[data-ride="bridge"] .place,
-[data-ride="barge"] .place {
-  border: 0;
+  position: relative;
+  /* gives a little on a short window, so the last tier stays on the screen */
+  min-height: clamp(76px, 10.7svh, 96px);
+  margin: -1px 0 0 -1px;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  /* the fog all but clears behind a signed logo, and behind an open spot that's pointed at */
+  background: rgb(252 251 246 / 0.76);
 }
 .face {
   position: absolute;
@@ -262,159 +146,87 @@
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  color: var(--ink);
-}
-a.face {
   transition: background-color 0.15s;
 }
 a.face:hover {
   background: rgb(246 223 164 / 0.45);
 }
 a.face:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -8px;
 }
 /* --share is the width of a square logo, and --wide how much wider this one is drawn */
 .face img {
-  width: min(84cqw, var(--wide, 1.7) * var(--share, 34cqw));
-  max-height: 74%;
+  width: min(var(--most, 82cqw), var(--wide, 1.7) * var(--share, 38cqw));
+  max-height: 66%;
   object-fit: contain;
 }
-/* The airship's sign is low and the bridge's are tall, so without these a square logo would be bigger on the
-   bridge than for the sponsor who gave more. */
-[data-ride="airship"] .face img {
-  max-height: 88%;
-}
-[data-ride="bridge"] .face img {
-  --share: 36cqw;
-  max-height: 58%;
-}
+/* a sponsor without a logo file */
 .faceName {
-  max-width: 88cqw;
-  font-size: max(12px, 9.5cqw);
+  max-width: 84cqw;
+  font-size: clamp(13px, 9.5cqw, 26px);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -0.03em;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-[data-ride="airship"] .faceName {
-  font-size: max(12px, 8cqw);
-}
-.openPlace {
+/* An open spot: a plus, which turns into "Your logo", at the size that tier gets, when it's pointed at.
+   The first one in each tier says so from the start. */
+.openSpot {
+  color: var(--rust);
+  background: none;
   cursor: pointer;
+  transition: background-color 0.3s;
 }
-.openPlace .face {
-  color: var(--steel);
-}
-.openPlace .face > *,
-.openPlace .face:before {
+.openSpot .face > *,
+.openSpot .face:before {
   grid-area: 1 / 1;
   transition: opacity 0.15s;
 }
-.openPlace .face:before {
+.openSpot .face:before {
   content: "";
-  width: clamp(12px, 9cqw, 26px);
+  width: clamp(14px, 9cqw, 26px);
   aspect-ratio: 1;
   background:
     linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
     linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
 }
 .faceOpen {
-  font-size: max(12px, 12cqw);
+  font-size: clamp(13px, 11cqw, 80px);
   font-weight: 500;
   letter-spacing: -0.045em;
   white-space: nowrap;
   opacity: 0;
 }
-/* the first open place says "Your logo", the rest show a plus until they're pointed at */
-:is(.openPlace:first-child, .place:not(.openPlace) + .openPlace) .faceOpen {
+.openSpot[data-invite] .faceOpen {
   opacity: 1;
 }
-:is(.openPlace:first-child, .place:not(.openPlace) + .openPlace) .face:before {
+.openSpot[data-invite] .face:before {
   opacity: 0;
 }
 @media (hover: hover) {
-  .openPlace:hover .face {
-    background: rgb(246 223 164 / 0.45);
+  .openSpot:hover {
+    background: rgb(252 251 246 / 0.76);
   }
-  .openPlace:hover .faceOpen {
+  .openSpot:hover .faceOpen {
     opacity: 1;
   }
-  .openPlace:hover .face:before {
+  .openSpot:hover .face:before {
     opacity: 0;
   }
-  /* a shine crosses the sign once, after React Bits' Glare Hover */
-  .openPlace .face {
-    overflow: clip;
-    isolation: isolate;
+}
+/* the lines between tiers are heavier than the ones between spots */
+@media (min-width: 701px) {
+  .tier:nth-child(n + 3) {
+    border-top-width: 2px;
   }
-  .openPlace .face:after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%);
-    transform: translateX(-100%);
-  }
-  .openPlace:hover .face:after {
-    transform: translateX(100%);
-    transition: transform 0.7s ease-out;
+  .tier:is(:nth-child(2), :nth-child(3), :nth-child(5)) {
+    border-left-width: 2px;
   }
 }
 
-/* ---------- Fog, between one stop and the next ---------- */
-.fog {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: 0;
-  width: max(130vw, 1200px);
-  aspect-ratio: 3.6;
-  translate: -50% 50%;
-  background: url("/media/sponsors/fog.webp") center / 100% 100% no-repeat;
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-/* every other bank is turned round, so they don't look like the same one */
-:is([data-ride="bridge"], [data-ride="ferry"]) > .fog {
-  scale: -1 1;
-}
-/* between two bridges, cars, ferries or barges it's laid over the feet of the first, which would hang in the sky without it */
-.fogBetween {
-  position: relative;
-  z-index: 0;
-  inset: auto;
-  translate: none;
-  margin-block: calc(max(130vw, 1200px) / -7.2);
-}
-:is([data-ride="cablecar"], [data-ride="ferry"]) .ride:has(+ .fogBetween) > img {
-  mask: linear-gradient(#000 80%, transparent 96%);
-}
-/* the barge's signs come down lower, so its fog is lower too */
-[data-ride="barge"] .ride:has(+ .fogBetween) > img {
-  mask: linear-gradient(#000 89%, transparent 99%);
-}
-[data-ride="barge"] .fogBetween {
-  scale: 1 0.45;
-}
-[data-ride="airship"] .fogBetween {
-  display: none;
-}
-/* below the docks there's only water, on into the next section */
-[data-ride="barge"] .fog:not(.fogBetween) {
-  display: none;
-}
-/* the light has gone from it by then */
-:is([data-ride="cablecar"], [data-ride="ferry"], [data-ride="barge"]) .fog {
-  filter: grayscale(0.7);
-}
-
-.sponsorsFoot {
-  padding-block: clamp(24px, 4svh, 40px);
-  background: url("/media/canvas.webp") 0 0 / 96px var(--sky);
-}
-/* the prospectus's table, folded away at the bottom */
+/* the prospectus's table, folded away under the wall */
 .compare {
   border-block: 1px solid rgb(251 244 230 / 0.32);
 }
@@ -498,7 +310,7 @@ a.face:focus-visible {
     position: sticky;
     top: 56px;
     z-index: 1;
-    background: url("/media/canvas.webp") 0 0 / 96px var(--sky);
+    background: url("/media/canvas.webp") 0 0 / 96px var(--bar);
     box-shadow: 0 1px rgb(251 244 230 / 0.2);
   }
 }
@@ -541,12 +353,6 @@ a.face:focus-visible {
 .compare p:last-child {
   margin-bottom: 28px;
 }
-/* the Transamerica Pyramid stands close enough to the text here to reach into it */
-@media (min-width: 480px) and (max-width: 1200px) {
-  [data-ride="ferry"] {
-    --clear: 0.33;
-  }
-}
 @media (max-width: 560px) {
   .compare table {
     font-size: 14px;
@@ -560,20 +366,74 @@ a.face:focus-visible {
     padding-inline: 0;
   }
 }
+/* A phone: the same slab, with the tiers one on top of the next and the way in under it. */
 @media (max-width: 700px) {
-  /* the towers are too close together for the name to fit between them */
-  [data-ride="bridge"] .stopHead + .ride {
-    margin-top: 0;
+  .sponsorsScreen {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 14px;
+    min-height: min(100svh, 960px);
+    padding-block: 64px 16px;
   }
-  [data-ride="bridge"] .face img {
-    max-height: 74%;
+  .sponsorsHead {
+    gap: 6px;
   }
-  /* the ferry is smaller here but the fog isn't, and it would drift over the logos */
-  [data-ride="ferry"] .fogBetween {
-    scale: -1 0.7;
+  .sponsorsHead .text {
+    font-size: 15px;
   }
-  /* their signs fill the screen, so there's no room to travel */
-  :is([data-ride="cablecar"], [data-ride="ferry"], [data-ride="barge"]) {
-    --go: 0vw;
+  .wall {
+    grid-row: 2;
+    grid-template:
+      "grand" 1.4fr
+      "gate" 1.12fr
+      "car" 1fr
+      "commuter" 0.94fr
+      "build" 0.94fr / minmax(0, 1fr);
+  }
+  .tier + .tier {
+    border-top-width: 2px;
+  }
+  /* the prices line up down the right */
+  .tierHead {
+    justify-content: space-between;
+    padding-block: 8px 5px;
+    font-size: clamp(13.5px, 3.8vw, 15px);
+  }
+  .wall:before {
+    --tile: 900px;
+  }
+  .wall:after {
+    --tile: 1400px;
+  }
+  .spot {
+    min-height: 53px;
+    --most: 78cqw;
+    --share: 46cqw;
+  }
+  /* one wide, short spot: a logo sized like the rest would fill it to the edges */
+  .tier:first-child .spot {
+    --share: 31cqw;
+  }
+  .tier:first-child .faceOpen {
+    font-size: 34px;
+  }
+  .sponsorActs {
+    grid-row: 3;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+  }
+  .sponsorActs .btn {
+    flex: 1 0 auto;
+    padding-inline: 14px;
+    font-size: 15px;
+  }
+  .sponsorActs .textLink {
+    font-size: 15px;
+  }
+}
+/* the narrowest phones are the shortest too: the sentence makes way for the last tier */
+@media (max-width: 380px) {
+  .sponsorsHead .text {
+    display: none;
   }
 }
