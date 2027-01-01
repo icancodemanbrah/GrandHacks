@@ -1,21 +1,11 @@
 "use client";
+import Lenis from "lenis";
 import { useEffect, useRef, useState } from "react";
 import { Foot } from "./components/foot";
-import { blankDraft, MessageForm, type Draft } from "./components/message-form";
-import { magnet } from "./components/magnet";
+import { ArrowUpRightIcon, CalendarIcon, MenuIcon, XIcon } from "./components/icons";
 import { Mark } from "./components/mark";
-import { Pixel } from "./components/pixel";
-import { About } from "./sections/about";
-import { FAQ } from "./sections/faq";
-import "./sections/finale.css";
-import { Hero } from "./sections/hero";
-import { Judges } from "./sections/judges";
-import { Parents } from "./sections/parents";
-import { Prizes } from "./sections/prizes";
-import { Schedule } from "./sections/schedule";
-import { Sponsors } from "./sections/sponsors";
-import { Team } from "./sections/team";
-import { Tracks } from "./sections/tracks";
+import { blankDraft, MessageForm, type Draft } from "./components/message-form";
+import { ThemeToggle } from "./components/theme-toggle";
 import {
   bar,
   calendar,
@@ -30,57 +20,56 @@ import {
   type Story,
   type Tell,
 } from "./content";
+import { About } from "./sections/about";
+import { FAQ } from "./sections/faq";
+import { Hero } from "./sections/hero";
+import { Judges } from "./sections/judges";
+import { Parents } from "./sections/parents";
+import { Prizes } from "./sections/prizes";
+import { Schedule } from "./sections/schedule";
+import { Sponsors } from "./sections/sponsors";
+import { Team } from "./sections/team";
+import { Tracks } from "./sections/tracks";
+
 type Modal = Panel | "menu" | null;
 const modified = (e: React.MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-function Brand({ expanded = false }: { expanded?: boolean }) {
-  return (
-    <>
-      <Mark />
-      {expanded ? (
-        <strong>{bar.brand}</strong>
-      ) : (
-        <span className="iconCycle">
-          {(["sun", "moon", "star", "chip"] as const).map((name, i) => (
-            <Pixel key={name} name={name} className={"cycle" + i} />
-          ))}
-        </span>
-      )}
-    </>
-  );
-}
-// The pages besides the event itself. `id` is also the id of the section that fills the page.
+
 const others = [
   { id: "parents", href: "/parents/", ...parents },
   { id: "team", href: "/about/", ...team },
 ];
-// The bar, the overlays and the footer, around every page: the event itself, /parents or /about.
+
 export default function Event({ page = "home" }: { page?: "home" | "parents" | "team" }) {
   const home = page === "home";
-  const [modal, setModal] = useState<Modal>(null),
-    [at, setAt] = useState(home ? { id: "top", tone: "hero" } : { id: "", tone: page === "team" ? "night" : "fog" }),
-    [story, setStory] = useState<Story>(firstStory),
-    [picks, setPicks] = useState<string[]>([]),
-    // What's been typed into each form, kept while the page is open so closing one loses nothing.
-    [drafts, setDrafts] = useState<{ contact: Draft; sponsor: Draft; judge: Draft }>({
-      contact: blankDraft,
-      sponsor: blankDraft,
-      judge: blankDraft,
-    });
-  const dialog = useRef<HTMLDialogElement>(null),
-    // where the last press on the overlay began, so a drag out of a text box doesn't close it
-    pressed = useRef<EventTarget | null>(null),
-    opener = useRef<HTMLElement | null>(null),
-    afterClose = useRef<(() => void) | undefined>(undefined),
-    closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [modal, setModal] = useState<Modal>(null);
+  const [activeId, setActiveId] = useState(home ? "top" : "");
+  const [scrolled, setScrolled] = useState(!home);
+  const [story, setStory] = useState<Story>(firstStory);
+  const [picks, setPicks] = useState<string[]>([]);
+  const [drafts, setDrafts] = useState<{ contact: Draft; sponsor: Draft; judge: Draft }>({
+    contact: blankDraft,
+    sponsor: blankDraft,
+    judge: blankDraft,
+  });
+
+  const dialog = useRef<HTMLDialogElement>(null);
+  const pressed = useRef<EventTarget | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const afterClose = useRef<(() => void) | undefined>(undefined);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
   const tell: Tell = (next) => setStory((s) => ({ ...s, ...next }));
+
   const open = (m: Modal) => {
     if (m === "Registration" && links.register) {
-      window.open(links.register, "_blank", "noreferrer");
+      window.open(links.register, "_blank", "noopener,noreferrer");
       return;
     }
     if (modal === null) opener.current = document.activeElement as HTMLElement;
     setModal(m);
   };
+
   function close(after?: () => void) {
     if (closeTimer.current) return;
     dialog.current?.setAttribute("data-closing", "true");
@@ -91,23 +80,43 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
         afterClose.current = after;
         setModal(null);
       },
-      matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 230,
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180,
     );
   }
+
   useEffect(
     () => () => {
       if (closeTimer.current) clearTimeout(closeTimer.current);
     },
     [],
   );
+
+  // Subtle Lenis smooth scroll on desktop fine-pointer devices, matching jamestitus.dev
+  useEffect(() => {
+    const query = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const setup = () => {
+      lenisRef.current?.destroy();
+      lenisRef.current = query.matches ? new Lenis({ autoRaf: true }) : null;
+    };
+    setup();
+    query.addEventListener("change", setup);
+    return () => {
+      query.removeEventListener("change", setup);
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
   const locked = modal !== null;
   useEffect(() => {
     if (!locked) return;
     const d = dialog.current!;
     const position = window.scrollY;
+    lenisRef.current?.stop();
     d.showModal();
     return () => {
       d.close();
+      lenisRef.current?.start();
       if (window.scrollY !== position) window.scrollTo(0, position);
       opener.current?.focus({ preventScroll: true });
       const navigate = afterClose.current;
@@ -115,32 +124,34 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
       if (navigate) requestAnimationFrame(navigate);
     };
   }, [locked]);
+
   useEffect(() => {
     if (locked) {
       dialog.current?.scrollTo(0, 0);
-      dialog.current
-        ?.querySelector<HTMLButtonElement>("[data-shut]")
-        ?.focus({ preventScroll: true });
+      dialog.current?.querySelector<HTMLButtonElement>("[data-shut]")?.focus({ preventScroll: true });
     }
   }, [modal, locked]);
-  // The bar takes the colour of whatever is under it, and the nav marks where you are.
+
+  // Track active section and whether the bar has scrolled past the hero.
   useEffect(() => {
-    const zones = [...document.querySelectorAll<HTMLElement>("main [data-tone], footer")];
+    const sectionEls = [...document.querySelectorAll<HTMLElement>("main section[id]")];
     let raf = 0;
-    const look = () => {
+    const update = () => {
       raf = 0;
-      const ended = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      // the last section can be too short to ever reach the bar, or can stop just under it
-      const zone = zones.findLast((z) => z.getBoundingClientRect().top <= (ended ? 80 : 40));
-      const here = ended ? zones.findLast((z) => z.tagName !== "FOOTER") : zone;
-      const id = here?.closest("section[id]")?.id ?? (here ? "" : "top"),
-        tone = zone?.dataset.tone ?? "hero";
-      setAt((was) => (was.id === id && was.tone === tone ? was : { id, tone }));
+      if (home) {
+        const hero = document.getElementById("top");
+        const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
+        setScrolled(heroBottom <= 90);
+      } else {
+        setScrolled(true);
+      }
+      const reached = sectionEls.findLast((el) => el.getBoundingClientRect().top <= 120);
+      setActiveId(reached?.id ?? (home ? "top" : ""));
     };
     const queue = () => {
-      raf ||= requestAnimationFrame(look);
+      raf ||= requestAnimationFrame(update);
     };
-    look();
+    update();
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
     return () => {
@@ -148,116 +159,158 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
-  }, []);
+  }, [home]);
+
+  // Redirect legacy /#parents hash links to /parents/
+  useEffect(() => {
+    if (home && window.location.hash === "#parents") window.location.replace("/parents/");
+  }, [home]);
+
   const go = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    // Far jumps land instantly, so the night never plays on fast forward on the way past.
-    const far = Math.abs(el.getBoundingClientRect().top) > innerHeight * 2.5;
-    el.scrollIntoView({
-      behavior: far || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
-    // carry on from here with the keyboard, instead of from the link that was pressed
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lenisRef.current && !reduced) {
+      lenisRef.current.scrollTo(el, { offset: -64 });
+    } else {
+      el.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+    }
     if (el.tabIndex < 0) el.tabIndex = -1;
     el.focus({ preventScroll: true });
   };
-  // Links sent around before /parents existed pointed at /#parents.
-  useEffect(() => {
-    if (home && location.hash === "#parents") location.replace("/parents/");
-  }, [home]);
-  // A link to the other page is a plain link, so the browser loads that page in full and it works
-  // wherever the site is hosted. From the menu it also closes the menu, so Back doesn't reopen it.
+
   const leave = (e: React.MouseEvent) => {
     if (!modified(e)) close();
   };
-  const nav = (menu = false) => [
-    ...sections.map((n) => {
-      const id = n.toLowerCase();
+
+  const navItems = (mobile = false) => [
+    ...sections.map((name) => {
+      const id = name.toLowerCase();
+      const active = home && activeId === id;
+      const cls = mobile
+        ? `flex min-h-13 items-center justify-between border-b border-border text-2xl font-medium tracking-tight ${active ? "text-highlight" : "text-foreground"}`
+        : `soft-underline inline-flex min-h-10 items-center text-sm font-medium transition-colors ${active ? "text-foreground underline decoration-current underline-offset-[0.35em]" : "text-foreground/75 hover:text-foreground"}`;
       return home ? (
         <a
-          key={n}
+          key={name}
           href={"#" + id}
-          aria-current={at.id === id ? "true" : undefined}
+          aria-current={active ? "true" : undefined}
+          className={cls}
           onClick={(e) => {
             if (modified(e)) return;
             e.preventDefault();
-            if (menu) close(() => go(id));
+            if (mobile) close(() => go(id));
             else go(id);
           }}
         >
-          {n}
+          {name}
         </a>
       ) : (
-        <a key={n} href={"/#" + id} onClick={menu ? leave : undefined}>
-          {n}
+        <a key={name} href={"/#" + id} className={cls} onClick={mobile ? leave : undefined}>
+          {name}
         </a>
       );
     }),
-    ...others.map(({ id, href, nav: label }) => (
-      <a
-        key={id}
-        href={href}
-        aria-current={page === id ? "page" : undefined}
-        onClick={(e) => {
-          if (page !== id) {
-            if (menu) leave(e);
-            return;
-          }
-          if (modified(e)) return;
-          e.preventDefault();
-          if (menu) close(() => go(id));
-          else go(id);
-        }}
-      >
-        {label}
-      </a>
-    )),
+    ...others.map(({ id, href, nav: label }) => {
+      const active = page === id;
+      const cls = mobile
+        ? `flex min-h-13 items-center justify-between border-b border-border text-2xl font-medium tracking-tight ${active ? "text-highlight" : "text-foreground"}`
+        : `soft-underline inline-flex min-h-10 items-center text-sm font-medium transition-colors ${active ? "text-foreground underline decoration-current underline-offset-[0.35em]" : "text-foreground/75 hover:text-foreground"}`;
+      return (
+        <a
+          key={id}
+          href={href}
+          aria-current={active ? "page" : undefined}
+          className={cls}
+          onClick={(e) => {
+            if (page !== id) {
+              if (mobile) leave(e);
+              return;
+            }
+            if (modified(e)) return;
+            e.preventDefault();
+            if (mobile) close(() => go(id));
+            else go(id);
+          }}
+        >
+          {label}
+        </a>
+      );
+    }),
   ];
-  const isMenu = modal === "menu",
-    panel = modal && modal !== "menu" ? modal : null,
-    kind = panel === "Contact" ? "contact" : panel === "Sponsorship" ? "sponsor" : panel === "Judging" ? "judge" : null,
-    past = at.tone !== "hero";
+
+  const isMenu = modal === "menu";
+  const panel = modal && modal !== "menu" ? modal : null;
+  const kind =
+    panel === "Contact" ? "contact" : panel === "Sponsorship" ? "sponsor" : panel === "Judging" ? "judge" : null;
+
   return (
     <>
-      <a className="skip" href={home ? "#about" : "#" + page}>
+      <a className="skip-link" href={home ? "#about" : "#" + page}>
         {others.find((o) => o.id === page)?.skip ?? overlay.skip}
       </a>
-      <header className={past ? "compact" : ""} data-tone={at.tone}>
-        {home ? (
-          <a
-            className="logo"
-            href="#top"
-            aria-label={bar.home}
-            onClick={(e) => {
-              e.preventDefault();
-              go("top");
-            }}
-          >
-            <Brand expanded={past} />
-          </a>
-        ) : (
-          <a className="logo" href="/" aria-label={bar.home}>
-            <Brand expanded={past} />
-          </a>
-        )}
-        <nav aria-label={bar.nav}>
-          {nav()}
-          <i className="navLine" />
-        </nav>
-        {/* always in reach, so registering never depends on the hero card still being open */}
-        <button type="button" className="barRegister" {...magnet} onClick={() => open("Registration")}>
-          {bar.register}
-        </button>
-        <button
-          className="hamb"
-          aria-label={bar.open}
-          aria-expanded={isMenu}
-          onClick={() => open("menu")}
-        >
-          <span />
-        </button>
+
+      <header
+        className={`fixed inset-x-0 top-0 z-30 transition-colors duration-200 ${
+          scrolled
+            ? "border-b border-border bg-background/85 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
+        }`}
+      >
+        <div className="page-gutter mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
+          {home ? (
+            <a
+              href="#top"
+              aria-label={bar.home}
+              onClick={(e) => {
+                if (modified(e)) return;
+                e.preventDefault();
+                go("top");
+              }}
+              className="inline-flex items-center gap-2.5 rounded-full py-1 pr-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              <Mark className="size-7 rounded-[0.45rem]" />
+              <span className="text-[15px] font-medium tracking-tight">{bar.brand}</span>
+            </a>
+          ) : (
+            <a
+              href="/"
+              aria-label={bar.home}
+              className="inline-flex items-center gap-2.5 rounded-full py-1 pr-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              <Mark className="size-7 rounded-[0.45rem]" />
+              <span className="text-[15px] font-medium tracking-tight">{bar.brand}</span>
+            </a>
+          )}
+
+          <nav aria-label={bar.nav} className="hidden items-center gap-6 lg:flex">
+            {navItems(false)}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => open("Registration")}
+              className="pressable dawn-pill inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {bar.register}
+              <ArrowUpRightIcon className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label={bar.open}
+              aria-expanded={isMenu}
+              onClick={() => open("menu")}
+              className="pressable inline-grid size-10 place-items-center rounded-full border border-border bg-background/85 text-foreground backdrop-blur-md hover:bg-muted lg:hidden"
+            >
+              <MenuIcon className="size-5" />
+            </button>
+          </div>
+        </div>
       </header>
-      <main>
+
+      <main className="bg-background text-foreground">
         {home ? (
           <>
             <Hero open={open} />
@@ -275,12 +328,14 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
           <Team open={open} />
         )}
       </main>
-      <footer className="finale" data-tone="deep">
+
+      <footer className="border-t border-border bg-background text-foreground">
         <Foot open={open} />
       </footer>
+
       <dialog
         ref={dialog}
-        className={isMenu ? "menuDialog" : kind ? "infoDialog formDialog" : "infoDialog"}
+        className={isMenu ? "gh-menu-dialog" : "gh-dialog"}
         aria-label={isMenu ? bar.dialog : undefined}
         aria-labelledby={panel ? "dialog-title" : undefined}
         onCancel={(e) => {
@@ -291,7 +346,6 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
           pressed.current = e.target;
         }}
         onClickCapture={(e) => {
-          // the second click of the double-click that opened it neither closes it nor picks what's under it
           if (e.detail > 1) {
             e.preventDefault();
             e.stopPropagation();
@@ -302,12 +356,11 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
         }}
       >
         {locked && (
-          <div className="dialogBody">
+          <div className={isMenu ? "flex min-h-full flex-col" : "relative p-6 sm:p-8"}>
             {isMenu ? (
               <>
-                <header className="compact" data-tone="deep" role="none">
+                <div className="page-gutter flex h-16 items-center justify-between border-b border-border">
                   <a
-                    className="logo"
                     href={home ? "#top" : "/"}
                     aria-label={bar.home}
                     onClick={(e) => {
@@ -315,48 +368,89 @@ export default function Event({ page = "home" }: { page?: "home" | "parents" | "
                       e.preventDefault();
                       close(() => go("top"));
                     }}
+                    className="inline-flex items-center gap-2.5 text-foreground"
                   >
-                    <Brand expanded={past} />
+                    <Mark className="size-7 rounded-[0.45rem]" />
+                    <span className="text-[15px] font-medium tracking-tight">{bar.brand}</span>
                   </a>
-                  <button type="button" className="barRegister" onClick={() => open("Registration")}>
-                    {bar.register}
-                  </button>
-                  <button type="button" className="hamb" data-shut aria-label={overlay.close} onClick={() => close()}>
-                    <span />
-                  </button>
-                </header>
-                <nav aria-label={bar.menu}>{nav(true)}</nav>
+                  <div className="flex items-center gap-2.5">
+                    <ThemeToggle />
+                    <button
+                      type="button"
+                      data-shut
+                      aria-label={overlay.close}
+                      onClick={() => close()}
+                      className="pressable inline-grid size-10 place-items-center rounded-full border border-border bg-background text-foreground hover:bg-muted"
+                    >
+                      <XIcon className="size-5" />
+                    </button>
+                  </div>
+                </div>
+                <nav aria-label={bar.menu} className="page-gutter flex flex-1 flex-col pt-6 pb-10">
+                  {navItems(true)}
+                  <div className="mt-8">
+                    <button
+                      type="button"
+                      onClick={() => open("Registration")}
+                      className="pressable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-base font-medium text-primary-foreground"
+                    >
+                      Register on Luma
+                      <ArrowUpRightIcon className="size-4" />
+                    </button>
+                  </div>
+                </nav>
               </>
             ) : (
-              <button type="button" className="modalClose" data-shut aria-label={overlay.close} onClick={() => close()}>
-                ×
-              </button>
+              <>
+                <button
+                  type="button"
+                  data-shut
+                  aria-label={overlay.close}
+                  onClick={() => close()}
+                  className="pressable absolute top-5 right-5 inline-grid size-9 place-items-center rounded-full border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <XIcon className="size-4" />
+                </button>
+                {panel &&
+                  (kind ? (
+                    <MessageForm
+                      key={kind}
+                      kind={kind}
+                      draft={drafts[kind]}
+                      setDraft={(next) => setDrafts((was) => ({ ...was, [kind]: next(was[kind]) }))}
+                      picks={picks}
+                      setPicks={setPicks}
+                      onDone={() => close()}
+                    />
+                  ) : (
+                    <div className="space-y-4 pr-8">
+                      <h2 id="dialog-title" className="text-2xl font-medium tracking-tight sm:text-3xl">
+                        {panels[panel].title}
+                      </h2>
+                      <p className="leading-relaxed text-muted-foreground">{panels[panel].text}</p>
+                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                        <a
+                          href={calendar.file}
+                          download
+                          className="pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90"
+                        >
+                          <CalendarIcon className="size-4" />
+                          {overlay.calendar}
+                        </a>
+                        <a
+                          href={calendar.google}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted"
+                        >
+                          {overlay.google}
+                          <ArrowUpRightIcon className="size-4" />
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+              </>
             )}
-            {panel &&
-              (kind ? (
-                <MessageForm
-                  key={kind}
-                  kind={kind}
-                  draft={drafts[kind]}
-                  setDraft={(next) => setDrafts((was) => ({ ...was, [kind]: next(was[kind]) }))}
-                  picks={picks}
-                  setPicks={setPicks}
-                  onDone={() => close()}
-                />
-              ) : (
-                <>
-                  <h2 id="dialog-title">{panels[panel].title}</h2>
-                  <p>{panels[panel].text}</p>
-                  <p className="dialogActions">
-                    <a className="btn" href={calendar.file} download>
-                      {overlay.calendar}
-                    </a>
-                    <a className="textLink" href={calendar.google} target="_blank" rel="noreferrer">
-                      {overlay.google}
-                    </a>
-                  </p>
-                </>
-              ))}
           </div>
         )}
       </dialog>

@@ -713,6 +713,7 @@ export const organizers: Organizer[] = [
   { first: "Rishith", last: "Karnati", linkedin: "https://www.linkedin.com/in/rishithkarnati/" },
   { first: "Arnav", last: "Lal", linkedin: "https://www.linkedin.com/in/arnav-lal/" },
   { first: "Dillon", last: "Nagar", linkedin: "https://www.linkedin.com/in/dillonnagar/" },
+  { first: "Ahsan", last: "Ahmed", linkedin: "https://www.linkedin.com/in/ahsan-ahmed-646664371/" },
   { first: "Aadi", last: "Tiwari" },
   { first: "Alexander", last: "Cameron" },
   { first: "Chase", last: "Cloney", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },

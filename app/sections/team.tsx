@@ -1,145 +1,129 @@
-import { useEffect, useRef } from "react";
 import { Copy } from "../components/copy";
+import { ArrowRightIcon, ArrowUpRightIcon } from "../components/icons";
 import { Skeleton } from "../components/skeleton";
 import { copyEmail, email, links, organizers, team, type Organizer, type Panel } from "../content";
-import "./team.css";
 
-type Vars = React.CSSProperties;
+function initialsOf(p: Organizer) {
+  return `${p.first[0] ?? ""}${p.last?.[0] ?? ""}`.toUpperCase();
+}
 
-// how much lower each tag hangs than the shortest: uneven on purpose, so nobody looks ranked
-const drops = [0.35, 1, 0, 0.7, 0.2, 0.8, 0.1, 0.95, 0.4];
-// The first five hang high and the rest hang low, between them: `slot` counts across in tag widths.
-const slotOf = (i: number) => (i < 5 ? i : i - 4.5);
-const across = 5.5;
-// the cable runs on past the tags to the edges of the screen
-const along = (slot: number) => 0.04 + (0.92 * (slot + 0.5)) / across;
-
-function Tag({ person: p }: { person: Organizer }) {
-  const tag = (
+function OrganizerCard({ person: p }: { person: Organizer }) {
+  const fullName = [p.first, p.last].filter(Boolean).join(" ");
+  const content = (
     <>
-      <span className="teamWindow" aria-hidden="true">
-        <i className="teamScene teamSunset" />
+      <span
+        aria-hidden="true"
+        className="inline-grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-muted font-mono text-xs font-medium text-foreground"
+      >
+        {initialsOf(p)}
       </span>
-      <span className="teamCard">
-        <strong>
-          {p.first} <span>{p.last}</span>
-        </strong>
-        {p.role ? <span>{p.role}</span> : <Skeleton lines={1} />}
-        <span className="teamLink">
-          {p.linkedin ? (
-            <>
-              LinkedIn<span className="srOnly">{team.newTab}</span>
-            </>
-          ) : (
-            <Skeleton lines={1} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <strong className="truncate text-base font-medium tracking-tight text-foreground">
+            {fullName}
+          </strong>
+          {p.linkedin && (
+            <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
           )}
-        </span>
-      </span>
+        </div>
+        {p.role ? (
+          <p className="mt-0.5 text-sm text-muted-foreground">{p.role}</p>
+        ) : (
+          <Skeleton lines={1} className="mt-2 max-w-24" />
+        )}
+        {p.linkedin && (
+          <span className="mt-2 inline-block text-xs text-muted-foreground group-hover:text-highlight">
+            LinkedIn
+            <span className="sr-only">{team.newTab}</span>
+          </span>
+        )}
+      </div>
     </>
   );
-  return p.linkedin ? (
-    <a className="teamTag" href={p.linkedin} target="_blank" rel="noreferrer">
-      {tag}
-    </a>
-  ) : (
-    <div className="teamTag">{tag}</div>
+
+  if (p.linkedin) {
+    return (
+      <a
+        href={p.linkedin}
+        target="_blank"
+        rel="noreferrer"
+        className="sheen-surface group flex h-full items-start gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-highlight/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <div className="flex h-full items-start gap-4 rounded-2xl border border-border bg-card p-5">
+      {content}
+    </div>
   );
 }
 
-// The bridge at night, with everyone's tag hung from its cable. Each tag is a window onto the same
-// painting at sunset, lined up with the night behind it. The low ones start out in the fog.
 export function Team({ open }: { open: (panel: Panel) => void }) {
-  const tags = useRef<HTMLUListElement>(null);
-  // Tags light up, or come out of the fog, the first time they're properly on screen, pointed at or
-  // tabbed to, and stay that way.
-  useEffect(() => {
-    const el = tags.current!;
-    // the high tags light up as they appear; the fog waits until a tag is well up the screen
-    const seers = [
-      { which: "li:not([data-low])", when: { threshold: 0.2 } },
-      { which: "li[data-low]", when: { threshold: 0.45, rootMargin: "0px 0px -22% 0px" } },
-    ].map(({ which, when }) => {
-      const see = new IntersectionObserver(
-        (all) => all.forEach((e) => e.isIntersecting && e.target.setAttribute("data-seen", "")),
-        when,
-      );
-      el.querySelectorAll(which).forEach((li) => see.observe(li));
-      return see;
-    });
-    const near = (e: Event) => (e.target as Element).closest("li")?.setAttribute("data-seen", "");
-    el.addEventListener("pointerover", near);
-    el.addEventListener("focusin", near);
-    return () => {
-      seers.forEach((see) => see.disconnect());
-      el.removeEventListener("pointerover", near);
-      el.removeEventListener("focusin", near);
-    };
-  }, []);
   return (
-    <section id="team" aria-labelledby="team-title">
-      <div className="teamNight" data-tone="night">
-        <i className="teamScene" aria-hidden="true" />
-        <div className="wrap">
-          <h1 className="head" id="team-title">
+    <section id="team" aria-labelledby="team-title" className="bg-background pt-24 pb-16 text-foreground sm:pt-28 sm:pb-24">
+      <div className="page-gutter mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <h1
+            id="team-title"
+            className="text-4xl font-medium tracking-[-0.035em] text-foreground sm:text-5xl"
+          >
             {team.title}
           </h1>
-          <p className="lead">{team.intro}</p>
-          <p className="small teamBacked">{team.backed}</p>
-          <div className="teamBridge">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 0Q50 200 100 0" />
-            </svg>
-            {organizers.slice(5).map((p, i) => (
-              <i
-                key={p.first}
-                className="teamLong"
-                aria-hidden="true"
-                style={{ "--at": (slotOf(i + 5) + 0.5) / across, "--x": along(slotOf(i + 5)) } as Vars}
-              />
-            ))}
-            <ul ref={tags}>
-              {organizers.map((p, i) => {
-                const slot = slotOf(i),
-                  low = i >= 5;
-                return (
-                  <li
-                    key={i}
-                    data-low={low || undefined}
-                    style={{ "--x": along(slot), "--drop": drops[i % drops.length], "--late": low ? 0 : i, "--col": slot * 2 } as Vars}
-                  >
-                    <Tag person={p} />
-                    {low && <i className="teamMist" aria-hidden="true" />}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{team.intro}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{team.backed}</p>
         </div>
-      </div>
-      <div className="room" data-tone="steel">
-        <div className="wrap teamPair">
-          <div className="teamStory">
-            <h2 className="subhead">{team.storyTitle}</h2>
+
+        <div className="horizon-rim mt-10 opacity-80" aria-hidden="true" />
+
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {organizers.map((p) => (
+            <li key={`${p.first}-${p.last ?? ""}`}>
+              <OrganizerCard person={p} />
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 className="section-title">{team.storyTitle}</h2>
             {team.story ? (
-              <p className="text">{team.story}</p>
+              <p className="mt-4 leading-relaxed text-muted-foreground sm:text-lg">{team.story}</p>
             ) : (
-              <>
-                <p>{team.soon}</p>
-                <Skeleton lines={4} />
-              </>
+              <div className="mt-4 space-y-4">
+                <p className="leading-relaxed text-muted-foreground">{team.soon}</p>
+                <Skeleton lines={4} className="max-w-md" />
+              </div>
             )}
           </div>
-          <div className="teamReach">
-            <h2 className="subhead">{team.contactTitle}</h2>
-            <p className="teamMail">
-              <a className="teamEmail" href={links.contact}>
-                {email}
-              </a>
-              <Copy {...copyEmail} />
-            </p>
-            <button type="button" className="textLink" onClick={() => open("Contact")}>
-              {team.form}
-            </button>
+
+          <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 sm:p-8">
+            <div>
+              <h2 className="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+                {team.contactTitle}
+              </h2>
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={links.contact}
+                  className="soft-underline text-lg font-medium tracking-tight text-foreground sm:text-xl"
+                >
+                  {email}
+                </a>
+                <Copy {...copyEmail} />
+              </div>
+            </div>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={() => open("Contact")}
+                className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90"
+              >
+                {team.form}
+                <ArrowRightIcon className="size-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

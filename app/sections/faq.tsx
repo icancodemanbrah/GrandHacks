@@ -1,39 +1,52 @@
+import { ChevronDownIcon } from "../components/icons";
 import { questions, type Panel } from "../content";
-import "./faq.css";
 
-// Four questions a first-timer asks, plus the way to the other answers: /parents and the organizers.
 export function FAQ({ open }: { open: (panel: Panel) => void }) {
   return (
-    <section id="faq" className="room faq" data-tone="fog" aria-labelledby="faq-title">
-      <div className="wrap faqGrid">
-        <div className="faqSide">
-          <h2 className="head" id="faq-title">
-            {questions.title}
-          </h2>
-          <p className="text">{questions.text}</p>
-          <p className="faqActions">
-            <a className="btn" href="/parents/">
-              {questions.parents}
-            </a>
-            <button type="button" className="btn btnLine" onClick={() => open("Contact")}>
-              {questions.contact}
-            </button>
-          </p>
+    <section id="faq" aria-labelledby="faq-title" className="border-t border-border bg-background text-foreground">
+      <div className="page-gutter mx-auto max-w-6xl py-14 sm:py-20">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-16">
+          <div>
+            <h2 id="faq-title" className="section-title">
+              {questions.title}
+            </h2>
+            <p className="mt-3 max-w-md leading-relaxed text-muted-foreground sm:text-lg">
+              {questions.text}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href="/parents/"
+                className="pressable inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                {questions.parents}
+              </a>
+              <button
+                type="button"
+                onClick={() => open("Contact")}
+                className="pressable inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                {questions.contact}
+              </button>
+            </div>
+          </div>
+
+          <Asks rows={questions.rows} />
         </div>
-        <Asks rows={questions.rows} />
       </div>
     </section>
   );
 }
 
-// Plain <details>, so every answer opens with the keyboard and without any script.
 export function Asks({ rows, className = "" }: { rows: [string, string][]; className?: string }) {
   return (
-    <div className={"asks " + className}>
+    <div className={`divide-y divide-border border-y border-border ${className}`.trim()}>
       {rows.map(([q, a]) => (
-        <details key={q}>
-          <summary>{q}</summary>
-          <div>
+        <details key={q} className="group py-1">
+          <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-3 text-base font-medium tracking-tight text-foreground select-none sm:text-lg">
+            <span>{q}</span>
+            <ChevronDownIcon className="accordion-chevron size-4 shrink-0 text-muted-foreground transition-transform duration-200" />
+          </summary>
+          <div className="pb-5 pr-8 text-sm leading-relaxed text-muted-foreground sm:text-base">
             <p>{a}</p>
           </div>
         </details>

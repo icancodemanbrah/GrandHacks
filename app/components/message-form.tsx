@@ -2,11 +2,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { forms, links, overlay, panels, sponsors } from "../content";
 import { check, limits, methods, type Kind, type Method, type Problems } from "../lib/messages";
-import { pop } from "./pop";
-import "./message-form.css";
+import { CheckIcon, MailIcon } from "./icons";
 
-// What a visitor has typed so far. The page holds it for the visit, so closing the form by mistake
-// loses nothing, and it's never stored anywhere.
 export type Draft = {
   name: string;
   role: string;
@@ -16,6 +13,7 @@ export type Draft = {
   reach: Record<Method, string>;
   message: string;
 };
+
 export const blankDraft: Draft = {
   name: "",
   role: "",
@@ -28,9 +26,11 @@ export const blankDraft: Draft = {
 
 const inputType = { email: "email", phone: "tel", other: "text" } as const;
 const autoFill = { email: "email", phone: "tel", other: "off" } as const;
-// the order of the fields, so the cursor goes to the first one that needs a fix
 const order = ["name", "organization", "linkedin", "role", "reach", "supports", "message"] as const;
 const panelOf = { contact: panels.Contact, sponsor: panels.Sponsorship, judge: panels.Judging };
+
+const inputCls =
+  "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors hover:border-foreground/30 focus:border-highlight focus:outline-none aria-[invalid=true]:border-[var(--danger)]";
 
 function Field({
   id,
@@ -46,14 +46,14 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="msgField">
-      <label htmlFor={id}>
+    <div className="msgField space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-foreground">
         {label}
-        {note && <span className="msgNote"> {note}</span>}
+        {note && <span className="font-normal text-muted-foreground"> {note}</span>}
       </label>
       {children}
       {problem && (
-        <p className="msgProblem" id={id + "-problem"}>
+        <p className="text-xs font-medium text-[var(--danger)]" id={id + "-problem"}>
           {problem}
         </p>
       )}
@@ -61,8 +61,6 @@ function Field({
   );
 }
 
-// The Contact, Sponsor or Judge form. The sponsor chips are kept by the page, like the
-// drafts, so closing the form loses nothing.
 export function MessageForm({
   kind,
   draft,
@@ -79,18 +77,17 @@ export function MessageForm({
   onDone: () => void;
 }) {
   const panel = panelOf[kind];
-  const [phase, setPhase] = useState<"editing" | "sending" | "sent" | "failed">("editing"),
-    [tried, setTried] = useState(false),
-    // what the server said needs a fix, until the next edit
-    [told, setTold] = useState<Problems>({}),
-    [failure, setFailure] = useState(""),
-    [by, setBy] = useState("");
-  const form = useRef<HTMLFormElement>(null),
-    trap = useRef<HTMLInputElement>(null),
-    send = useRef<HTMLButtonElement>(null),
-    thanks = useRef<HTMLHeadingElement>(null),
-    // the card's height with the form in it
-    tall = useRef(0);
+  const [phase, setPhase] = useState<"editing" | "sending" | "sent" | "failed">("editing");
+  const [tried, setTried] = useState(false);
+  const [told, setTold] = useState<Problems>({});
+  const [failure, setFailure] = useState("");
+  const [by, setBy] = useState("");
+
+  const form = useRef<HTMLFormElement>(null);
+  const trap = useRef<HTMLInputElement>(null);
+  const send = useRef<HTMLButtonElement>(null);
+  const thanks = useRef<HTMLHeadingElement>(null);
+  const tall = useRef(0);
 
   const id = (field: string) => `${kind}-${field}`;
   const reach = { method: draft.method, value: draft.reach[draft.method] };
@@ -101,42 +98,43 @@ export function MessageForm({
         ? { kind, name: draft.name, organization: draft.organization, linkedin: draft.linkedin, reach, message: draft.message }
         : { kind, name: draft.name, organization: draft.organization, reach, supports: picks, message: draft.message },
   );
-  // Fixes show once a send has been tried, and each one goes as soon as its answer is right.
+
   const problems: Problems = { ...told, ...(tried ? found : {}) };
   const flag = (field: keyof Problems, also?: string) => ({
     "aria-invalid": problems[field] ? true : undefined,
     "aria-describedby": [problems[field] && id(field) + "-problem", also].filter(Boolean).join(" ") || undefined,
   });
+
   const edit = (change: Partial<Draft>) => {
     setTold({});
     setDraft((was) => ({ ...was, ...change }));
   };
+
   const toggle = (chip: string) =>
     setPicks((was) => sponsors.chips.filter((c) => (c === chip ? !was.includes(c) : was.includes(c))));
+
   const count = draft.message.trim().length;
 
-  // A disabled button loses focus, so it gets it back when a send fails; the thanks take it when one goes.
   useEffect(() => {
     if (phase === "failed") send.current?.focus();
     if (phase === "sent") thanks.current?.focus();
   }, [phase]);
 
-  // The thanks are much shorter than the form, so the card shrinks down to them.
   useLayoutEffect(() => {
-    if (phase !== "sent" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const card = thanks.current!.closest("dialog")!;
+    if (phase !== "sent" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = thanks.current?.closest("dialog");
+    if (!card || !tall.current) return;
     card.animate(
       { height: [tall.current + "px", card.offsetHeight + "px"] },
-      { duration: 400, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
+      { duration: 360, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
     );
   }, [phase]);
 
   function focusFirst(p: Problems) {
     const first = order.find((f) => p[f]);
     const field = form.current?.querySelector<HTMLElement>(`[data-field="${first}"]`);
-    // focus alone only brings the box in, not its label and what's wrong with it
     field?.focus({ preventScroll: true });
-    field?.closest(".msgField, .msgGroup")!.scrollIntoView();
+    field?.closest(".msgField, .msgGroup")?.scrollIntoView({ block: "nearest" });
   }
 
   async function submit(e: React.FormEvent) {
@@ -153,8 +151,7 @@ export function MessageForm({
       });
       if (res.ok) {
         setBy(value.reach.method === "other" ? value.reach.value : forms.by[value.reach.method]);
-        // gone if the form was closed while it was sending
-        tall.current = form.current?.closest("dialog")!.offsetHeight ?? 0;
+        tall.current = form.current?.closest("dialog")?.offsetHeight ?? 0;
         setPhase("sent");
         setDraft(() => blankDraft);
         return;
@@ -165,42 +162,54 @@ export function MessageForm({
         setPhase("editing");
         return focusFirst(answer.problems);
       }
-      setFailure(res.status === 503 ? forms.failed.setup : res.status === 429 ? forms.failed.busy : forms.failed.server);
+      setFailure(
+        res.status === 503 ? forms.failed.setup : res.status === 429 ? forms.failed.busy : forms.failed.server,
+      );
     } catch {
       setFailure(forms.failed.network);
     }
     setPhase("failed");
   }
 
-  if (phase === "sent")
+  if (phase === "sent") {
     return (
-      <div className="msgThanks">
-        {/* once the tick has drawn itself */}
-        <span className="msgCheck" aria-hidden="true" onAnimationEnd={(e) => pop(e.currentTarget, 0.55)}>
-          <svg viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="22" />
-            <path d="M14 24.5 21 31.5 34.5 17" />
-          </svg>
+      <div className="space-y-4 py-4 text-center">
+        <span
+          aria-hidden="true"
+          className="mx-auto inline-grid size-12 place-items-center rounded-full border border-highlight/30 bg-highlight/10 text-highlight"
+        >
+          <CheckIcon className="size-6" />
         </span>
-        <h2 id="dialog-title" ref={thanks} tabIndex={-1}>
+        <h2 id="dialog-title" ref={thanks} tabIndex={-1} className="text-2xl font-medium tracking-tight text-foreground">
           {forms.thanks}
         </h2>
-        <p>{forms.back(by)}</p>
-        <p className="dialogActions">
-          <button type="button" className="btn" onClick={onDone}>
+        <p className="text-sm leading-relaxed text-muted-foreground">{forms.back(by)}</p>
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={onDone}
+            className="pressable inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90"
+          >
             {forms.done}
           </button>
-        </p>
+        </div>
       </div>
     );
+  }
 
   return (
-    <form ref={form} className="msgForm" noValidate onSubmit={submit} aria-busy={phase === "sending"}>
-      <div className="msgHead">
-        <h2 id="dialog-title">{panel.title}</h2>
-        <p>{panel.text}</p>
+    <form ref={form} className="space-y-5" noValidate onSubmit={submit} aria-busy={phase === "sending"}>
+      <div className="space-y-2 pr-10">
+        <h2 id="dialog-title" className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+          {panel.title}
+        </h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{panel.text}</p>
         {kind === "contact" && links.contact && (
-          <a className="textLink" href={links.contact}>
+          <a
+            href={links.contact}
+            className="soft-underline inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
+          >
+            <MailIcon className="size-3.5" />
             {overlay.email}
           </a>
         )}
@@ -221,6 +230,7 @@ export function MessageForm({
           required={kind !== "contact"}
           value={draft.name}
           onChange={(e) => edit({ name: e.target.value })}
+          className={inputCls}
           {...flag("name")}
         />
       </Field>
@@ -241,6 +251,7 @@ export function MessageForm({
             required
             value={draft.organization}
             onChange={(e) => edit({ organization: e.target.value })}
+            className={inputCls}
             {...flag("organization")}
           />
         </Field>
@@ -259,60 +270,75 @@ export function MessageForm({
             maxLength={limits.linkedin}
             value={draft.linkedin}
             onChange={(e) => edit({ linkedin: e.target.value })}
+            className={inputCls}
             {...flag("linkedin")}
           />
         </Field>
       )}
 
       {kind === "contact" && (
-        <fieldset className="msgGroup">
-          <legend>{forms.role}</legend>
-          <div className="msgChips">
-            {forms.roles.map((role, i) => (
-              <label key={role} className="msgChip">
-                <input
-                  type="radio"
-                  name={id("role")}
-                  data-field={i === 0 ? "role" : undefined}
-                  required
-                  checked={draft.role === role}
-                  onChange={() => edit({ role })}
-                  {...flag("role")}
-                />
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <circle cx="8" cy="8" r="6" />
-                  <circle className="msgDotOn" cx="8" cy="8" r="2.75" />
-                </svg>
-                {role}
-              </label>
-            ))}
+        <fieldset className="msgGroup space-y-2 border-0 p-0">
+          <legend className="text-sm font-medium text-foreground">{forms.role}</legend>
+          <div className="flex flex-wrap gap-2">
+            {forms.roles.map((role, i) => {
+              const checked = draft.role === role;
+              return (
+                <label
+                  key={role}
+                  className={`pressable inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                    checked
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={id("role")}
+                    data-field={i === 0 ? "role" : undefined}
+                    required
+                    checked={checked}
+                    onChange={() => edit({ role })}
+                    className="sr-only"
+                    {...flag("role")}
+                  />
+                  {role}
+                </label>
+              );
+            })}
           </div>
           {problems.role && (
-            <p className="msgProblem" id={id("role") + "-problem"}>
+            <p className="text-xs font-medium text-[var(--danger)]" id={id("role") + "-problem"}>
               {problems.role}
             </p>
           )}
         </fieldset>
       )}
 
-      <fieldset className="msgGroup">
-        <legend>{forms.reach}</legend>
-        <div className="msgChips">
-          {methods.map((method) => (
-            <label key={method} className="msgChip">
-              <input
-                type="radio"
-                name={id("method")}
-                checked={draft.method === method}
-                onChange={() => edit({ method })}
-              />
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="6" />
-                <circle className="msgDotOn" cx="8" cy="8" r="2.75" />
-              </svg>
-              {forms.methods[method]}
-            </label>
-          ))}
+      <fieldset className="msgGroup space-y-3 border-0 p-0">
+        <legend className="text-sm font-medium text-foreground">{forms.reach}</legend>
+        <div className="flex flex-wrap gap-2">
+          {methods.map((method) => {
+            const checked = draft.method === method;
+            return (
+              <label
+                key={method}
+                className={`pressable inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                  checked
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={id("method")}
+                  checked={checked}
+                  onChange={() => edit({ method })}
+                  className="sr-only"
+                />
+                {forms.methods[method]}
+              </label>
+            );
+          })}
         </div>
         <Field id={id("reach")} label={forms.reachLabel[draft.method]} problem={problems.reach}>
           <input
@@ -328,31 +354,45 @@ export function MessageForm({
             required
             value={draft.reach[draft.method]}
             onChange={(e) => edit({ reach: { ...draft.reach, [draft.method]: e.target.value } })}
+            className={inputCls}
             {...flag("reach")}
           />
         </Field>
       </fieldset>
 
       {kind === "sponsor" && (
-        <fieldset className="msgGroup">
-          <legend>
+        <fieldset className="msgGroup space-y-2 border-0 p-0">
+          <legend className="text-sm font-medium text-foreground">
             {forms.supports}
-            <span className="msgNote"> {forms.optional}</span>
+            <span className="font-normal text-muted-foreground"> {forms.optional}</span>
           </legend>
-          <div className="msgChips">
-            {sponsors.chips.map((chip) => (
-              <label key={chip} className="msgChip">
-                <input type="checkbox" checked={picks.includes(chip)} onChange={() => toggle(chip)} {...flag("supports")} />
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path className="msgPlusBar" d="M8 3v10M3 8h10" />
-                  <path className="msgPlusTick" d="M3 8.5 6.5 12 13 4.5" />
-                </svg>
-                {chip}
-              </label>
-            ))}
+          <div className="flex flex-wrap gap-2">
+            {sponsors.chips.map((chip) => {
+              const checked = picks.includes(chip);
+              return (
+                <label
+                  key={chip}
+                  className={`pressable inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                    checked
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggle(chip)}
+                    className="sr-only"
+                    {...flag("supports")}
+                  />
+                  {checked && <CheckIcon className="size-3" />}
+                  {chip}
+                </label>
+              );
+            })}
           </div>
           {problems.supports && (
-            <p className="msgProblem" id={id("supports") + "-problem"}>
+            <p className="text-xs font-medium text-[var(--danger)]" id={id("supports") + "-problem"}>
               {problems.supports}
             </p>
           )}
@@ -368,36 +408,45 @@ export function MessageForm({
         <textarea
           id={id("message")}
           data-field="message"
-          rows={5}
+          rows={4}
           required={kind === "contact"}
           value={draft.message}
           onChange={(e) => edit({ message: e.target.value })}
+          className={`${inputCls} resize-y`}
           {...flag("message", id("count"))}
         />
-        <p className="msgCount" id={id("count")}>
-          {kind === "contact" && <span>{forms.shortest}</span>}
-          <span data-over={count > limits.message || undefined}>
+        <p className="flex items-center justify-between text-xs text-muted-foreground" id={id("count")}>
+          <span>{kind === "contact" ? forms.shortest : ""}</span>
+          <span className={count > limits.message ? "font-medium text-[var(--danger)]" : "font-mono tabular-nums"}>
             {count.toLocaleString("en-US")} / {limits.message.toLocaleString("en-US")}
           </span>
         </p>
       </Field>
 
-      {/* Hidden from people, and from screen readers. A bot that fills in every box fills in this one. */}
-      <div className="msgTrap" aria-hidden="true">
+      {/* Honeypot field */}
+      <div className="sr-only" aria-hidden="true">
         <label htmlFor={id("website")}>{forms.trap}</label>
         <input ref={trap} id={id("website")} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       {phase === "failed" && (
-        <p className="msgFailed" role="alert">
+        <p className="rounded-xl border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-4 py-3 text-sm font-medium text-[var(--danger)]" role="alert">
           {failure}
         </p>
       )}
-      <div className="msgSend">
-        <button ref={send} type="submit" className="btn" disabled={phase === "sending"}>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button
+          ref={send}
+          type="submit"
+          disabled={phase === "sending"}
+          className="pressable inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+        >
           {phase === "sending" ? forms.sending : phase === "failed" ? forms.retry : forms.send}
         </button>
-        <p className="msgPrivacy">{kind === "judge" ? forms.judgePrivacy : forms.privacy}</p>
+        <p className="text-xs text-muted-foreground">
+          {kind === "judge" ? forms.judgePrivacy : forms.privacy}
+        </p>
       </div>
     </form>
   );
