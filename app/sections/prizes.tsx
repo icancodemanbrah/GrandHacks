@@ -1,61 +1,73 @@
-import { Pixel } from "../components/pixel";
+import { TopicIcon } from "../components/icons";
 import { awards, places, prizes } from "../content";
-import "./prizes.css";
 
-// Read like a prize board: the headline, the top three on a podium beside the category awards, each
-// with its prize, then a rule and the total, so the pool is the sum of what's above it.
+const rows = [
+  { label: prizes.top, list: places, cols: "md:grid-cols-3" },
+  { label: prizes.categories, list: awards, cols: "sm:grid-cols-2 lg:grid-cols-4" },
+];
+
 export function Prizes() {
-  const prize = (p: string) => p || prizes.tba;
   return (
-    <section id="prizes" className="room prizes" data-tone="graphite" aria-labelledby="prizes-title">
-      <div className="wrap prizesGrid">
-        <div className="prizesHead">
-          <h2 className="beat" id="prizes-title">
-            {prizes.title}
-          </h2>
-          <p className="text">{prizes.text}</p>
-          {prizes.examples && <p className="prizesExample">{prizes.examplesNote}</p>}
+    <section id="prizes" aria-labelledby="prizes-title" className="border-t border-border bg-background text-foreground">
+      <div className="page-gutter mx-auto max-w-6xl py-14 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-xl">
+            <h2 id="prizes-title" className="section-title">
+              {prizes.title}
+            </h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground sm:text-lg">{prizes.text}</p>
+            {prizes.examples && (
+              <p className="mt-2 text-sm text-muted-foreground">{prizes.examplesNote}</p>
+            )}
+          </div>
+          <div className="flex flex-col sm:items-end">
+            <span className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+              {prizes.pool}
+            </span>
+            <span className="text-sm text-muted-foreground">{prizes.total}</span>
+          </div>
         </div>
 
-        <div className="prizesTop">
-          <h3 className="prizesLabel">{prizes.top}</h3>
-          <ol className="podium">
-            {places.map((p) => (
-              <li key={p.place} data-place={p.place}>
-                <span className="podiumNum" aria-hidden="true">
-                  {p.place}
-                </span>
-                <span className="podiumWin">
-                  <strong>{prize(p.prize)}</strong>
-                  {p.title}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <div className="mt-10 space-y-8">
+          {rows.map(({ label, list, cols }) => (
+            <div key={label}>
+              <h3 className="mb-4 text-sm font-medium text-muted-foreground">{label}</h3>
+              <ul aria-label={label} className={`grid gap-4 ${cols}`}>
+                {list.map((a) => (
+                  <li
+                    key={a.title}
+                    className="sheen-surface flex flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:border-highlight/50"
+                  >
+                    <div>
+                      <span className="inline-grid size-10 place-items-center rounded-xl border border-border bg-muted text-foreground">
+                        <TopicIcon name={a.icon} className="size-4" />
+                      </span>
+                      <h4 className="mt-5 text-lg font-medium tracking-tight text-foreground">{a.title}</h4>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{a.line}</p>
+                    </div>
 
-        <div className="prizesAwards">
-          <h3 className="prizesLabel">{prizes.categories}</h3>
-          <ul className="awardList">
-            {awards.map((a) => (
-              <li key={a.title}>
-                <span className="awardIcon">
-                  <Pixel name={a.icon} />
-                </span>
-                <span className="awardText">
-                  <h4>{a.title}</h4>
-                  <p>{a.line}</p>
-                </span>
-                <strong className="awardPrize">{prize(a.prize)}</strong>
-              </li>
-            ))}
-          </ul>
+                    <div className="mt-6 border-t border-border pt-4">
+                      <strong
+                        className={`text-sm font-medium ${
+                          a.prize ? "text-foreground" : "text-muted-foreground"
+                        }`}
+                      >
+                        {a.prize || prizes.tba}
+                      </strong>
+                      {a.items.length > 0 && (
+                        <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                          {a.items.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-
-        <p className="prizesTotal">
-          <span>{prizes.total}</span>
-          <strong>{prizes.pool}</strong>
-        </p>
       </div>
     </section>
   );

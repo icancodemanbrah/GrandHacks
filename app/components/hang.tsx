@@ -6,7 +6,7 @@ const DAMP = 0.3; // fraction of critical
 const LIMIT = 0.27; // how far it can be pushed, about 15 degrees
 
 // A name tag on a lanyard. One rigid pendulum that swings from the top of the strap: scrolling
-// nudges it, and it can be pushed with a finger or a mouse.
+// nudges it, so does finishing a name, and it can be pushed with a finger or a mouse.
 export function Hang({ children }: { children: ReactNode }) {
   const zone = useRef<HTMLDivElement>(null);
   const bob = useRef<HTMLDivElement>(null);
@@ -66,6 +66,15 @@ export function Hang({ children }: { children: ReactNode }) {
       speed = Math.max(-2, Math.min(2, speed));
       delete tag.dataset.held;
     };
+    let was = "";
+    const typed = (e: FocusEvent) => {
+      const { value } = e.target as HTMLInputElement;
+      if (e.type === "focusin") was = value;
+      else if (value && value !== was) {
+        speed += 0.6;
+        wake();
+      }
+    };
     let scrolled = scrollY;
     const sway = () => {
       const dy = Math.max(-50, Math.min(50, scrollY - scrolled));
@@ -87,6 +96,8 @@ export function Hang({ children }: { children: ReactNode }) {
     tag.addEventListener("pointermove", move);
     tag.addEventListener("pointerup", up);
     tag.addEventListener("pointercancel", up);
+    tag.addEventListener("focusin", typed);
+    tag.addEventListener("focusout", typed);
     window.addEventListener("scroll", sway, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
@@ -95,6 +106,8 @@ export function Hang({ children }: { children: ReactNode }) {
       tag.removeEventListener("pointermove", move);
       tag.removeEventListener("pointerup", up);
       tag.removeEventListener("pointercancel", up);
+      tag.removeEventListener("focusin", typed);
+      tag.removeEventListener("focusout", typed);
       window.removeEventListener("scroll", sway);
     };
   }, []);

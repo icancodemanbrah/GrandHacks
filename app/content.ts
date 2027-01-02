@@ -11,13 +11,14 @@ export const links = {
 };
 
 export const email = links.contact.replace("mailto:", "");
+export const copyEmail = { text: email, label: "Copy email address", done: "Copied", failed: "Couldn’t copy. Select the address instead." };
 
 // Fill this in once the venue is confirmed. The parents' poster, "When and where is it?" and what
 // Google reads about the event all update from here.
 export const venue = { name: "", street: "", zip: "" };
 const venueLine = venue.name && [venue.name, venue.street, "San Francisco"].filter(Boolean).join(", ");
 
-export const sections = ["About", "Tracks", "Schedule", "Sponsors", "FAQ"];
+export const sections = ["About", "Ideas", "Schedule", "Sponsors", "FAQ"];
 
 // The bar and its menu.
 export const bar = {
@@ -33,11 +34,12 @@ export const bar = {
 /* ---------- About ---------- */
 export type Step = { icon: "team" | "laptop" | "demo" | "trophy"; title: string; line: string };
 
+// The theme is a secret until the day, so it stays out of this file too: everything here ships to the browser.
 const steps: Step[] = [
   { icon: "team", title: "Form a team", line: "Bring friends, find teammates there, or go solo." },
-  { icon: "laptop", title: "Build all night", line: "Software, hardware, or anything else that fits this year’s theme." },
+  { icon: "laptop", title: "Build all night", line: "Software, hardware, or anything else that fits the theme, revealed that day." },
   { icon: "demo", title: "Show the judges", line: "On Sunday, you demo what you made." },
-  { icon: "trophy", title: "Win an award", line: "There are six, including Best Hardware Hack and Best Solo Hack." },
+  { icon: "trophy", title: "Win an award", line: "There are seven, including Best Hardware Hack and Best Solo Hack." },
 ];
 
 // Dates, times and the full list of awards each have their own place on the page.
@@ -55,7 +57,8 @@ export const about = {
   ],
 };
 
-/* ---------- Tracks ---------- */
+/* ---------- Ideas ---------- */
+// Examples of what to build. Teams don’t sign up for one, so the page never calls these tracks.
 export type Track = {
   icon: "ai" | "code" | "chip" | "robot" | "game" | "rocket" | "heart" | "star";
   name: string;
@@ -64,22 +67,20 @@ export type Track = {
 };
 
 const trackRows: Track[] = [
-  { icon: "ai", name: "AI", line: "Models, agents, and smart tools." },
+  { icon: "ai", name: "AI/ML", line: "Models, agents, and smart tools.", also: "Also up for Best AI/ML Hack." },
   { icon: "code", name: "Software", line: "Apps, sites, and tools people use." },
   { icon: "chip", name: "Hardware", line: "Circuits, sensors, and gadgets.", also: "Also up for Best Hardware Hack." },
   { icon: "robot", name: "Robotics", line: "Machines that move, sense, and react.", also: "Also up for Best Hardware Hack." },
   { icon: "game", name: "Games", line: "Anything playable." },
   { icon: "rocket", name: "Entrepreneurship", line: "A product with a pitch behind it." },
   { icon: "heart", name: "Social good", line: "Fixes for problems in your community." },
-  { icon: "star", name: "Something else?", line: "Have a different angle on the theme? Surprise the judges." },
+  { icon: "star", name: "Something else?", line: "Have a different idea? Surprise the judges." },
 ];
 
 export const tracks = {
-  title: ["Build ", "anything", " that fits the theme."],
-  label: "This year’s theme",
-  // The theme is a secret until then, so it stays out of this file too: everything here ships to the browser.
-  theme: "Revealed on the day of the hackathon.",
-  group: "Tracks. Pick one to preview it",
+  title: "What can you build?",
+  lead: "Here are some ideas to get you started. You don’t have to pick one.",
+  group: "Project ideas. Pick one to preview it",
   rows: trackRows,
 };
 
@@ -121,7 +122,7 @@ export const SUNRISE = SUNDAY + 5 * 60 + 47; // 5:47 AM, June 13, 2027
 
 type Stamp = { at: number; until?: number; what: string };
 
-export const building = { at: 10 * 60, until: SUNDAY + 10 * 60, what: "Project building" };
+export const building = { at: 10 * 60, until: SUNDAY + 10 * 60, what: "Project building (24 hours)" };
 
 export const stamps: Stamp[] = [
   { at: 8 * 60 + 30, until: 9 * 60 + 15, what: "Check-in" },
@@ -141,61 +142,66 @@ export const stamps: Stamp[] = [
   { at: SUNDAY + 13 * 60, what: "Event ends" },
 ];
 
-// Headings are [before, accent word, after]; the middle word is set in the accent serif.
+// The four columns under the bridge. Each starts at its time and runs until the next one does.
+export const chapters = [
+  { name: "Saturday morning", from: 0 },
+  { name: "Saturday afternoon", from: 12 * 60 },
+  { name: "Saturday night", from: 19 * 60 },
+  { name: "Sunday", from: SUNDAY + 8 * 60 },
+];
+
 export const schedule = {
-  // describes each painting, for search engines
-  scene: (period: string) =>
-    `Painting of a San Francisco street ${period === "night" || period === "sunset" ? "at" : "in the"} ${period}, looking toward the Transamerica Pyramid`,
-  title: ["You stay the ", "night", "."],
+  scene: "Painting of the whole Golden Gate Bridge standing in San Francisco fog",
+  title: "You stay the night.",
+  dates: "Saturday, June\u00a012 to Sunday, June\u00a013.",
   care: "Sleeping arrangements and the overnight supervision plan get published before the event.",
   careLink: "For parents",
-  ruler: "Explore the event schedule, Pacific time",
 };
 
 /* ---------- Prizes ---------- */
-// `prize` is what the award wins, as it should read on the page. Leave it "" to show "TBD".
-export type Place = { place: string; title: string; prize: string };
-export type Award = { icon: "chip" | "bulb" | "solo"; title: string; line: string; prize: string };
+// `prize` is the headline, like "$500", and `items` lists everything that comes with it. Leave `prize` "" to show `tba`.
+export type Award = { icon: "trophy" | "ai" | "chip" | "bulb" | "solo"; title: string; line: string; prize: string; items: string[] };
 
 export const prizes = {
-  title: "Six ways to win.",
-  text: "Every project is in the running for the top three, and three category awards go on top.",
+  title: "What you can win.",
+  text: "Every project is up for the top three, and four tracks have their own prize.",
   top: "Top 3 overall",
-  categories: "Category awards",
+  categories: "Track prizes",
   total: "Total prize pool",
   pool: "$10K+",
-  tba: "TBD",
+  tba: "Announced soon",
   // Set true while the prizes below are made-up placeholders, and the page will say so.
   examples: false,
   examplesNote: "Example prizes, for layout only. The real list is announced soon.",
 };
 
-// In order of finish. The page stands them 2, 1, 3 like a podium, but they're read 1, 2, 3.
-export const places: Place[] = [
-  { place: "1", title: "1st place", prize: "" },
-  { place: "2", title: "2nd place", prize: "" },
-  { place: "3", title: "3rd place", prize: "" },
+// In order of finish.
+export const places: Award[] = [
+  { icon: "trophy", title: "1st place", line: "For the best project overall.", prize: "", items: [] },
+  { icon: "trophy", title: "2nd place", line: "For the second best project overall.", prize: "", items: [] },
+  { icon: "trophy", title: "3rd place", line: "For the third best project overall.", prize: "", items: [] },
 ];
 
 export const awards: Award[] = [
-  { icon: "chip", title: "Best Hardware Hack", line: "For the best hardware or robotics project.", prize: "" },
-  { icon: "bulb", title: "Most Innovative Hack", line: "For the idea nobody else thought of.", prize: "" },
-  { icon: "solo", title: "Best Solo Hack", line: "For the best project built by one person.", prize: "" },
+  { icon: "ai", title: "Best AI/ML Hack", line: "For the best AI or machine learning project.", prize: "", items: [] },
+  { icon: "chip", title: "Best Hardware Hack", line: "For the best hardware or robotics project.", prize: "", items: [] },
+  { icon: "bulb", title: "Most Innovative Hack", line: "For the idea nobody else thought of.", prize: "", items: [] },
+  { icon: "solo", title: "Best Solo Hack", line: "For the best project built by one person.", prize: "", items: [] },
 ];
 
 /* ---------- Sponsors ---------- */
-// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. `perk` is
-// the one line on the wall; everything a tier gets is in `benefits` below. `spots` is how many
-// open spots a tier draws, for the look of the wall only: no tier has a limit.
-export type Tier = { name: string; price: string; perk: string; spots: number };
+// The tiers from the sponsorship prospectus (public/grandhacks-prospectus.pdf), biggest first. What each one
+// gets is in `benefits` below. `spots` is how many logos fit across a tier's part of the wall; a tier with
+// more sponsors than that gets another row, so no tier has a limit.
+export type Tier = { name: string; price: string; spots: number };
 
 export const tiers = [
-  { name: "Grand Partner / Venue Sponsor", price: "$5K or venue", perk: "“GrandHacks, presented by you”", spots: 1 },
-  { name: "Golden Gate", price: "$3K", perk: "A judge’s seat and your own named prize", spots: 2 },
-  { name: "Cable Car", price: "$1.5K", perk: "A table at the event and your logo on the shirt", spots: 3 },
-  { name: "Commuter", price: "$500", perk: "Your logo on the site and swag and stickers for hackers", spots: 4 },
+  { name: "Grand Partner / Venue Sponsor", price: "$5K or venue", spots: 1 },
+  { name: "Golden Gate", price: "$3K", spots: 2 },
+  { name: "Cable Car", price: "$1.5K", spots: 3 },
+  { name: "Commuter", price: "$500", spots: 4 },
   // in-kind partners, who give things instead of cash; the benefits are worked out with each one
-  { name: "Bridge Builders", price: "In-kind", perk: "Hardware, food, cloud credits or swag instead of cash", spots: 3 },
+  { name: "Bridge Builders", price: "In-kind", spots: 3 },
 ] as const satisfies readonly Tier[];
 
 // The prospectus's table, row for row: keep the two the same. `from` is the smallest tier that gets it, and
@@ -224,21 +230,23 @@ export const benefits: { what: string; from: Cash; amount?: Partial<Record<Cash,
   { what: "“GrandHacks, presented by you”", from: "Grand Partner / Venue Sponsor" },
 ];
 
-// Add a sponsor once they've signed. `tier` is one of the tier names above (a typo fails the build), `logo` a small image in
-// public/sponsors/ (optional), and `url` their site (optional). They replace that tier's open spots.
+// Add a sponsor once they've signed. `tier` is one of the tier names above (a typo fails the build), `logo` their
+// full-colour logo in public/sponsors/ (optional; an SVG made for a light background, with no blank margin around
+// it, looks best), and `url` their site (optional). They take one of that tier's open spots, and the page sizes
+// the logo by itself.
 //   { name: "Acme", tier: "Golden Gate", logo: "/sponsors/acme.svg", url: "https://acme.com" },
 export type Sponsor = { name: string; tier: (typeof tiers)[number]["name"]; logo?: string; url?: string };
 
 export const sponsorList: Sponsor[] = [];
 
 export const sponsors = {
-  title: ["Sponsors make it ", "free", "."],
-  text: "GrandHacks is free for every student. Sponsors make that possible, covering food, hardware, and prizes for 200+ young builders in San Francisco.",
-  nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
+  title: "Sponsors make it free.",
+  text: "They cover food, hardware, and prizes for 200+ young builders.",
+  nonprofit: "GrandHacks is fiscally sponsored by The Hack Foundation (d.b.a. Hack Club), a 501(c)\u2060(3) nonprofit. Donations are tax-deductible to the extent the law allows.",
   prospectus: "View the prospectus",
   prospectusFile: "/grandhacks-prospectus.pdf",
   tiersLabel: "Sponsor tiers",
-  open: "Your company",
+  open: "Your logo",
   // read once per tier, in place of the open spots drawn there
   openSpots: "Open to sponsors",
   compare: "Compare what each tier gets",
@@ -246,35 +254,38 @@ export const sponsors = {
   yes: "Included",
   no: "Not included",
   inKind:
-    "Giving in kind as a Bridge Builder? Your benefits depend on what you give, and we’ll work them out with you. Hosting us at your venue counts as Grand Partner.",
+    "Bridge Builders give hardware, food, cloud credits, or swag instead of cash. Your benefits depend on what you give, and we’ll work them out with you. Hosting us at your venue counts as Grand Partner.",
   minors: "Our hackers are minors, so we never share student contact details or resumes with sponsors.",
   custom: "Every tier is negotiable, and we can design a custom one with you.",
-  ask: "What would you like to support?",
+  // what a sponsor can offer to support, picked in the Sponsor form
   chips: ["Meals", "Prizes", "Hardware", "Workshops", "Swag", "Something else"],
-  picked: "You picked: ",
-  none: "nothing yet",
   cta: "Reach out to sponsor",
 };
 
 /* ---------- Judges ---------- */
-// Add a judge once they've confirmed. `photo` is a square image in public/judges/ (about 160 × 160),
-// `line` is half a sentence, and `linkedin` is their full profile URL. The card links there.
-//   { name: "Ada Lovelace", line: "Engineer at Analytical Engines", photo: "/judges/ada.jpg", linkedin: "https://www.linkedin.com/in/…" },
-export type Judge = { name: string; line: string; photo: string; linkedin: string };
+// Add a judge once they've confirmed. `photo` is a square image in public/judges/ (about 320 × 320),
+// `role` is their job title, and `linkedin` is their full profile URL. The card links there.
+//   { name: "Ada Lovelace", role: "Engineer", company: "Analytical Engines", photo: "/judges/ada.jpg", linkedin: "https://www.linkedin.com/in/…" },
+export type Judge = { name: string; role: string; company: string; photo: string; linkedin: string };
 
 export const judgeList: Judge[] = [];
 
 export const judges = {
-  title: ["Meet the ", "judges", "."],
-  text: "They judge the demos on Sunday. More are announced as they confirm.",
+  title: "Meet the judges.",
   group: "Judges",
-  // how many open spots show while fewer judges than that are announced
-  spots: 3,
-  soon: "Judge announced soon",
+  // Fills the empty seats with people standing in for judges to come, with `soon` on their name plates.
+  // Set it to false once the whole panel is announced.
+  more: true,
+  soon: "Announced soon",
+  // on the plate at the empty seat
+  seat: "Open seat",
   ask: "Want to judge student projects?",
+  // [before, the hours, after]: judging, then the closing ceremony, as in `stamps` above
+  when: ["Come from ", "10 AM to 1 PM", " on Sunday."],
   cta: "Apply to judge",
-  // read after the judge's name and line, for screen readers
-  linkedin: ". LinkedIn profile, opens in a new tab",
+  linkedin: "LinkedIn",
+  // read after "LinkedIn", for screen readers
+  newTab: " profile, opens in a new tab",
 };
 
 /* ---------- Questions ---------- */
@@ -292,9 +303,8 @@ const homeRows: [string, string][] = [
   ],
 ];
 
-// Headings are [before, accent word, after]; the middle word is set in the accent serif.
 export const questions = {
-  title: ["Got ", "questions", "?"],
+  title: "Got questions?",
   text: "Can’t find your answer here? Reach the organizers directly.",
   rows: homeRows,
   parents: "Info for parents",
@@ -612,7 +622,7 @@ export const parentTopics: ParentTopic[] = [
       {
         id: "prizes",
         q: "Are there prizes?",
-        a: "Yes, $10K+ in prizes. There are six awards: first, second and third overall, Best Hardware Hack, Most Innovative Hack and Best Solo Hack. Every project can compete for the top three, whichever track it’s in, and winning doesn’t depend on experience.",
+        a: "Yes, $10K+ in prizes. There are seven awards: first, second and third overall, Best AI/ML Hack, Best Hardware Hack, Most Innovative Hack and Best Solo Hack. Every project can compete for the top three, whatever kind of project it is, and winning doesn’t depend on experience.",
         tbc: "the full list of prizes.",
         keys: "prize prizes award awards win winning winner winners judge judges judging trophy compete competition",
       },
@@ -633,7 +643,7 @@ export const parentTopics: ParentTopic[] = [
       {
         id: "judging",
         q: "Can I be a judge?",
-        a: "Yes, please apply. We’re always open to new judges, and parents are welcome. Judging is on Sunday, June 13, from 10 AM to 12:30 PM. Tell us what you do and whether your child is taking part, and the organizers will get back to you.",
+        a: "Yes, please apply. We’re always open to new judges, and parents are welcome. Come from 10 AM to 1 PM on Sunday, June 13. Judging runs until 12:30 PM, and the closing ceremony follows. Tell us what you do and whether your child is taking part, and the organizers will get back to you.",
         keys: "judge judges judging volunteer volunteering involved help apply application mentor",
         judge: true,
       },
@@ -644,7 +654,7 @@ export const parentTopics: ParentTopic[] = [
 export const parents = {
   nav: "Parents",
   label: "GrandHacks · June 12–13, 2027",
-  title: ["For ", "parents", " and guardians"],
+  title: "For parents and guardians",
   intro: "GrandHacks is a free overnight hackathon for middle and high school students in San Francisco.",
   why: "It runs from 8:30 AM on Saturday, June 12 to 1 PM on Sunday, June 13, 2027. Students get 24 hours to build a project from scratch, on their own or in a team of up to five, then show it to the judges. No experience is needed. It’s a weekend of learning by doing, and they go home with something they made.",
   facts: [
@@ -685,7 +695,7 @@ export const parents = {
   contactText: "Ask the organizers directly about supervision, health, getting there or anything else.",
   contact: "Contact us",
   judgeTitle: "Want to be a judge?",
-  judgeText: "We’re always open to new judges, parents included. Spend Sunday morning seeing what students built overnight, and help pick the winners.",
+  judgeText: "We’re always open to new judges, parents included. Come from 10 AM to 1 PM on Sunday, see what students built overnight, and help pick the winners.",
   judge: "Apply to judge",
   back: "Back to the event",
   skip: "Skip to the parents’ guide",
@@ -703,6 +713,7 @@ export const organizers: Organizer[] = [
   { first: "Rishith", last: "Karnati", linkedin: "https://www.linkedin.com/in/rishithkarnati/" },
   { first: "Arnav", last: "Lal", linkedin: "https://www.linkedin.com/in/arnav-lal/" },
   { first: "Dillon", last: "Nagar", linkedin: "https://www.linkedin.com/in/dillonnagar/" },
+  { first: "Ahsan", last: "Ahmed", linkedin: "https://www.linkedin.com/in/ahsan-ahmed-646664371/" },
   { first: "Aadi", last: "Tiwari" },
   { first: "Alexander", last: "Cameron" },
   { first: "Chase", last: "Cloney", linkedin: "https://www.linkedin.com/in/chase-c-542317453/" },
@@ -713,9 +724,10 @@ export const organizers: Organizer[] = [
 export const team = {
   // "About" in the bar is already the home page's section
   nav: "Team",
-  title: ["About ", "us", ""],
+  title: "About us",
   intro: "These are some of the people organizing GrandHacks, in no particular order.",
-  backed: "Fiscally sponsored by The Hack Foundation, a 501(c)(3) nonprofit",
+  // \u2060 keeps a line from breaking there
+  backed: "Fiscally sponsored by The Hack Foundation, a 501(c)\u2060(3) nonprofit",
   storyTitle: "Our story",
   // a short paragraph; until it's written, grey bars stand in for it
   story: "",

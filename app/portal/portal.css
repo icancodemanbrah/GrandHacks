@@ -1,316 +1,290 @@
-/* ---------- The organizers' portal ---------- */
-/* The site's palette, set plainly for reading and working through a queue: one size of body type,
-   normal spacing between letters, and every control a clear target. No <header> or <footer> here,
-   since the site styles those elements as its bar and closing. */
+/* Organizers' portal styled in the Overnight Horizon token system */
 .portal {
   min-height: 100dvh;
-  background: var(--cream);
-  color: var(--ink);
-  font: 400 16px/1.5 DM, Arial, sans-serif;
-  letter-spacing: -0.005em;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 .portal :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 .portal [tabindex="-1"]:focus {
   outline: 0;
 }
 .pBrand {
-  font: 600 13px/1.2 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--highlight);
 }
 
-/* the bar along the top */
 .pBar {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
-  padding: 12px clamp(16px, 4vw, 40px);
-  background: var(--ink);
-  color: var(--cream);
-}
-.pBar .pBrand {
-  color: var(--gold);
+  gap: 0.5rem 1.25rem;
+  padding: 0.875rem clamp(1.25rem, 4vw, 3rem);
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
 }
 .pBar h1 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
   margin-right: auto;
-  font-size: 22px;
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
 }
 .pFresh {
-  padding: 3px 10px;
-  border-radius: 100px;
-  background: var(--gold);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--highlight) 16%, transparent);
+  color: var(--highlight);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 .pBarActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-.pBar .pAction {
-  box-shadow: inset 0 0 0 1.5px rgb(251 244 230 / 0.6);
-}
-.pBar .pAction:hover {
-  box-shadow: inset 0 0 0 2px var(--cream);
-}
-.pBar :focus-visible {
-  outline-color: var(--gold);
+  gap: 0.5rem;
 }
 
-/* buttons and links that act */
 .pAction,
 .pButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 100px;
-  box-shadow: inset 0 0 0 1.5px rgb(20 16 11 / 0.5);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.1;
+  min-height: 2.35rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
-  transition:
-    background-color 0.15s,
-    box-shadow 0.15s;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
 }
 .pAction:hover {
-  box-shadow: inset 0 0 0 2px var(--ink);
+  background: var(--muted);
 }
 .pAction.pPrimary,
 .pButton {
-  background: var(--gold);
-  box-shadow: none;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
 }
 .pAction.pPrimary:hover,
 .pButton:hover {
-  background: var(--pale);
+  opacity: 0.9;
 }
 .pButton {
   justify-self: start;
-  min-height: 48px;
-  padding: 0 24px;
-  font-size: 16px;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
 }
 .pAction.pDelete {
   margin-left: auto;
-  color: var(--steel);
-  box-shadow: inset 0 0 0 1.5px rgb(168 54 26 / 0.55);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
 }
 .pAction.pDelete:hover {
-  box-shadow: inset 0 0 0 2px var(--steel);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 .pAction.pDanger {
-  background: var(--steel);
-  color: var(--cream);
-  box-shadow: none;
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
 }
 .pAction[disabled],
 .pButton[disabled] {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: progress;
 }
 
-/* sign-in, setup and trouble: one panel in the middle */
 .portalAlone {
   display: grid;
   place-items: center;
-  padding: 24px 16px;
+  padding: 1.5rem 1rem;
 }
 .pPanel {
   display: grid;
-  gap: 12px;
-  width: min(460px, 100%);
-  padding: clamp(24px, 5vw, 36px);
-  border-radius: 14px;
-  background: #fffdf8;
-  box-shadow:
-    0 0 0 1px rgb(20 16 11 / 0.14),
-    0 12px 32px rgb(20 16 11 / 0.08);
-}
-.pPanel .pBrand {
-  color: var(--deep);
+  gap: 0.75rem;
+  width: min(28rem, 100%);
+  padding: clamp(1.5rem, 5vw, 2.25rem);
+  border-radius: 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--border);
 }
 .pPanel h1 {
-  font-size: 30px;
-  font-weight: 650;
+  font-size: 1.75rem;
+  font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
+}
+.pPanel p {
+  color: var(--muted-foreground);
 }
 .pPanel form {
   display: grid;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
 }
 .pPanel label {
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 .pPanel input,
 .pSearch input {
   width: 100%;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1.5px solid rgb(20 16 11 / 0.55);
-  border-radius: 10px;
-  background: #fffdf8;
-  color: var(--ink);
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--background);
+  color: var(--foreground);
   font: inherit;
-  font-size: 17px;
 }
-.pPanel input:hover,
-.pSearch input:hover {
-  border-color: var(--ink);
+.pPanel input:focus,
+.pSearch input:focus {
+  border-color: var(--highlight);
+  outline: none;
 }
 .pPanel input[aria-invalid="true"] {
-  border-color: var(--steel);
-  box-shadow: inset 0 0 0 1px var(--steel);
+  border-color: var(--danger);
 }
 .pProblem {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--steel);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--danger) !important;
 }
 .pInfo {
-  font-size: 15px;
-  color: rgb(20 16 11 / 0.78);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
 }
 
-/* the inbox */
 .pMain {
   display: grid;
-  gap: 18px;
-  max-width: 880px;
+  gap: 1.25rem;
+  max-width: 56rem;
   margin: 0 auto;
-  padding: 24px clamp(16px, 4vw, 40px) 96px;
-  /* the site clips <main>; here it would clip the focus rings at the edges */
-  overflow: visible;
+  padding: 1.75rem clamp(1.25rem, 4vw, 3rem) 6rem;
 }
 .pFilters {
   display: grid;
-  gap: 12px;
+  gap: 0.875rem;
 }
 .pSegments {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0.5rem;
 }
 .pSegments button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 100px;
-  box-shadow: inset 0 0 0 1.5px rgb(20 16 11 / 0.45);
-  font-size: 15px;
-  font-weight: 600;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
 }
 .pSegments button:hover {
-  box-shadow: inset 0 0 0 2px var(--ink);
+  background: var(--muted);
+  color: var(--foreground);
 }
 .pSegments button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--cream);
-  box-shadow: none;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
 }
 .pCount {
-  min-width: 1.4em;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   opacity: 0.8;
 }
 .pSearch {
   display: grid;
-  gap: 6px;
-  max-width: 520px;
+  gap: 0.375rem;
+  max-width: 32rem;
 }
 .pSearch label {
-  font-size: 14px;
-  font-weight: 600;
-}
-.pSearch input::placeholder {
-  color: rgb(20 16 11 / 0.6);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
 }
 .pSummary {
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
 }
 .pEmpty {
-  padding: 28px 20px;
-  border: 1.5px dashed rgb(20 16 11 / 0.3);
-  border-radius: 12px;
+  padding: 2rem 1.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 1rem;
   text-align: center;
-  color: rgb(20 16 11 / 0.75);
+  color: var(--muted-foreground);
 }
 .pList {
   display: grid;
-  gap: 14px;
+  gap: 0.875rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* one message */
 .pCard {
   display: grid;
-  gap: 10px;
-  padding: 18px clamp(16px, 3vw, 22px);
-  border-radius: 12px;
-  background: #fffdf8;
-  box-shadow:
-    0 0 0 1px rgb(20 16 11 / 0.14),
-    0 1px 2px rgb(20 16 11 / 0.06);
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
 }
 .pCardTop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
-  font-size: 14px;
-  color: rgb(20 16 11 / 0.75);
+  gap: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
 }
 .pKind {
-  padding: 2px 10px;
-  border-radius: 100px;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.pKind[data-kind="contact"] {
-  background: var(--fog);
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .pKind[data-kind="sponsor"] {
-  background: var(--gold);
-}
-.pKind[data-kind="judge"] {
-  background: var(--pale);
+  border-color: color-mix(in srgb, var(--highlight) 35%, transparent);
+  background: color-mix(in srgb, var(--highlight) 12%, transparent);
+  color: var(--highlight);
 }
 .pCard h3 {
-  font-size: 19px;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 .pWho {
-  margin-top: -6px;
-  color: rgb(20 16 11 / 0.78);
+  margin-top: -0.4rem;
+  color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
 .pWho:empty {
@@ -318,93 +292,93 @@
 }
 .pProfile {
   justify-self: start;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--highlight);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .pLabel {
-  margin-right: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: rgb(20 16 11 / 0.72);
+  margin-right: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
 }
 .pReach {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgb(232 180 74 / 0.18);
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--muted);
 }
 .pValue {
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
   user-select: all;
 }
 .pReachLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
   margin-left: auto;
 }
 .pText {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 .pText.pNone {
   font-style: italic;
-  color: rgb(20 16 11 / 0.65);
+  color: var(--muted-foreground);
 }
 .pSupports ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0 0;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
   padding: 0;
   list-style: none;
 }
 .pSupports li {
-  padding: 2px 10px;
-  border-radius: 100px;
-  box-shadow: inset 0 0 0 1.5px rgb(20 16 11 / 0.45);
-  font-size: 14px;
-  font-weight: 600;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  font-size: 0.8125rem;
 }
 .pActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid rgb(20 16 11 / 0.1);
+  gap: 0.5rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
 }
 .pConfirm p {
   margin-right: auto;
-  font-weight: 600;
-  color: var(--steel);
+  font-weight: 500;
+  color: var(--danger);
 }
 
-/* what just happened, for a moment, at the foot of the window */
 .pNote {
   position: fixed;
   left: 50%;
-  bottom: 20px;
-  z-index: 3;
-  max-width: calc(100% - 32px);
-  padding: 10px 18px;
-  border-radius: 100px;
-  background: var(--ink);
-  color: var(--cream);
-  font-weight: 600;
+  bottom: 1.25rem;
+  z-index: 20;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
   translate: -50% 0;
-  box-shadow: 0 8px 24px rgb(20 16 11 / 0.25);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.2);
   transition: opacity 0.2s;
 }
-/* empty, it stays in place for screen readers but out of sight */
 .pNote:empty {
   opacity: 0;
   pointer-events: none;
@@ -413,12 +387,5 @@
   .pReachLinks,
   .pAction.pDelete {
     margin-left: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pNote,
-  .pAction,
-  .pButton {
-    transition: none;
   }
 }

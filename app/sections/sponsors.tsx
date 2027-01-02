@@ -1,176 +1,188 @@
-import { Accent } from "../components/accent";
-import { Pixel, type IconName } from "../components/pixel";
+"use client";
+import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon } from "../components/icons";
 import { benefits, sponsorList, sponsors, tiers, type Panel } from "../content";
-import "./sponsors.css";
 
-// the stand-in logos that drop into the open spots
-const marks: IconName[] = ["bulb", "chip", "rocket", "heart", "game", "star"];
-
-// what cash tiers get, smallest first, as in the prospectus
 const cash = tiers.filter((t) => t.name !== "Bridge Builders").reverse();
 
-export const listOf = (items: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(items);
+const wall = tiers.map((t) => {
+  const signed = sponsorList.filter((s) => s.tier === t.name);
+  return { ...t, signed, left: Math.max(1, Math.ceil(signed.length / t.spots)) * t.spots - signed.length };
+});
 
-export function Sponsors({
-  picks,
-  setPicks,
-  open,
-}: {
-  picks: string[];
-  setPicks: (next: (was: string[]) => string[]) => void;
-  open: (panel: Panel) => void;
-}) {
-  const toggle = (chip: string) =>
-    // kept in the order the chips are shown, whatever order they were pressed in
-    setPicks((was) => sponsors.chips.filter((c) => (c === chip ? !was.includes(c) : was.includes(c))));
-  // every open spot on the wall gets the next stand-in logo and the next beat in the stagger
-  let spot = 0;
+const colsClass: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-4",
+};
+
+export function Sponsors({ open }: { open: (panel: Panel) => void }) {
   return (
-    <section id="sponsors" className="room sponsors" data-tone="steel" aria-labelledby="sponsors-title">
-      <div className="wrap sponsorsGrid">
-        <div className="sponsorsHead">
-          <h2 className="head" id="sponsors-title">
-            <Accent parts={sponsors.title} />
-          </h2>
-          <p className="text">{sponsors.text}</p>
-          <p className="text small">{sponsors.nonprofit}</p>
+    <section
+      id="sponsors"
+      aria-labelledby="sponsors-title"
+      className="border-t border-border bg-background text-foreground"
+    >
+      <div className="page-gutter mx-auto max-w-6xl py-14 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-xl">
+            <h2 id="sponsors-title" className="section-title">
+              {sponsors.title}
+            </h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground sm:text-lg">{sponsors.text}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.focus({ preventScroll: true });
+                open("Sponsorship");
+              }}
+              className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              {sponsors.cta}
+            </button>
+            <a
+              href={sponsors.prospectusFile}
+              target="_blank"
+              rel="noreferrer"
+              className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              {sponsors.prospectus}
+              <ArrowUpRightIcon className="size-4" />
+              <span className="sr-only"> (PDF, opens in a new tab)</span>
+            </a>
+          </div>
         </div>
-        <a className="prospectus" href={sponsors.prospectusFile} target="_blank" rel="noreferrer">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13 M6.5 8.5h4 M6.5 11h4" />
-          </svg>
-          {sponsors.prospectus}
-          <span className="srOnly"> (PDF, opens in a new tab)</span>
-        </a>
 
-        {/* The wall: one row per tier, biggest first, each spot smaller than the tier above. */}
-        <div className="wall" role="group" aria-label={sponsors.tiersLabel}>
-          {tiers.map((t, rank) => {
-            const signed = sponsorList.filter((s) => s.tier === t.name),
-              left = Math.max(0, t.spots - signed.length),
-              id = "tier-" + rank;
+        {/* Tier wall */}
+        <div className="mt-10 space-y-6" role="group" aria-label={sponsors.tiersLabel}>
+          {wall.map((t, rank) => {
+            const id = "tier-" + rank;
+            const heightCls = rank === 0 ? "h-28 sm:h-32" : rank === 1 ? "h-24" : "h-20";
             return (
-              <div key={t.name} className="tier" data-rank={rank}>
-                <h3 className="tierHead" id={id}>
-                  <span className="tierName">{t.name}</span>
-                  <span className="tierPrice">{t.price}</span>
-                  <span className="tierRule" aria-hidden="true" />
-                  <span className="tierPerk">{t.perk}</span>
-                </h3>
-                <ul className="tierSpots" aria-labelledby={id}>
-                  {signed.map((s) => {
-                    const face = (
-                      <>
-                        {s.logo && <img src={s.logo} alt={`${s.name} logo`} loading="lazy" decoding="async" />}
-                        {s.name}
-                      </>
+              <div key={t.name} className="space-y-3">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 id={id} className="text-sm font-medium text-foreground">
+                    {t.name}
+                  </h3>
+                  <span className="font-mono text-xs text-muted-foreground">{t.price}</span>
+                </div>
+                <ul aria-labelledby={id} className={`grid gap-3 ${colsClass[t.spots] ?? "grid-cols-2 sm:grid-cols-3"}`}>
+                  {t.signed.map((s) => {
+                    const inner = s.logo ? (
+                      <img
+                        src={s.logo}
+                        alt={s.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="max-h-12 max-w-[75%] object-contain"
+                      />
+                    ) : (
+                      <span className="text-base font-medium tracking-tight text-foreground">{s.name}</span>
                     );
                     return (
-                      <li key={s.name} className="sponsor">
+                      <li key={s.name}>
                         {s.url ? (
-                          <a href={s.url} target="_blank" rel="noreferrer">
-                            {face}
+                          <a
+                            href={s.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={`pressable flex ${heightCls} items-center justify-center rounded-2xl border border-border bg-card px-6 hover:border-highlight/50`}
+                          >
+                            {inner}
                           </a>
                         ) : (
-                          <span>{face}</span>
+                          <div className={`flex ${heightCls} items-center justify-center rounded-2xl border border-border bg-card px-6`}>
+                            {inner}
+                          </div>
                         )}
                       </li>
                     );
                   })}
-                  {left > 0 && <li className="srOnly">{sponsors.openSpots}</li>}
-                  {Array.from({ length: left }, (_, i) => {
-                    const n = spot++;
-                    return (
-                      <li key={"open" + i} className="openSpot" aria-hidden="true" style={{ "--i": n } as React.CSSProperties}>
-                        <span className="slotText">{sponsors.open}</span>
-                        <span className="slotLogo">
-                          <Pixel name={marks[n % marks.length]} />
-                          <i />
-                        </span>
-                      </li>
-                    );
-                  })}
+                  {t.left > 0 && <li className="sr-only">{sponsors.openSpots}</li>}
+                  {Array.from({ length: t.left }, (_, i) => (
+                    <li key={"open" + i} aria-hidden="true">
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => open("Sponsorship")}
+                        className={`pressable flex ${heightCls} w-full items-center justify-center rounded-2xl border border-dashed border-border bg-muted/35 px-4 text-sm text-muted-foreground transition-colors hover:border-highlight/50 hover:bg-muted/70 hover:text-foreground`}
+                      >
+                        {sponsors.open}
+                      </button>
+                    </li>
+                  ))}
                 </ul>
               </div>
             );
           })}
         </div>
 
-        <details className="compare">
-          <summary>{sponsors.compare}</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{sponsors.benefit}</th>
-                {cash.map((t) => (
-                  <th key={t.name} scope="col">
-                    {t.name}
-                    <span>{t.price}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {benefits.map((b) => (
-                <tr key={b.what}>
-                  <th scope="row">{b.what}</th>
-                  {cash.map((t, i) => {
-                    const has = i >= cash.findIndex((c) => c.name === b.from);
-                    return (
-                      <td key={t.name}>
-                        {has && b.amount?.[t.name] ? (
-                          b.amount[t.name]
-                        ) : (
-                          <>
-                            {has && (
-                              <svg viewBox="0 0 16 16" aria-hidden="true">
-                                <path d="M3 8.5 6.5 12 13 4.5" />
-                              </svg>
+        {/* Tier comparison table */}
+        <details className="mt-10 rounded-2xl border border-border bg-card">
+          <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-foreground select-none sm:px-6">
+            <span>{sponsors.compare}</span>
+            <ChevronDownIcon className="accordion-chevron size-4 text-muted-foreground transition-transform duration-200" />
+          </summary>
+          <div className="border-t border-border px-5 pt-4 pb-6 sm:px-6">
+            <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+              <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border text-xs text-muted-foreground">
+                    <th scope="col" className="py-3 pr-4 font-medium">
+                      {sponsors.benefit}
+                    </th>
+                    {cash.map((t) => (
+                      <th key={t.name} scope="col" className="px-3 py-3 text-center font-medium">
+                        <span className="block text-foreground">{t.name}</span>
+                        <span className="font-mono text-[11px] font-normal text-muted-foreground">{t.price}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {benefits.map((b) => (
+                    <tr key={b.what}>
+                      <th scope="row" className="py-3 pr-4 font-normal text-foreground/90">
+                        {b.what}
+                      </th>
+                      {cash.map((t, i) => {
+                        const has = i >= cash.findIndex((c) => c.name === b.from);
+                        return (
+                          <td key={t.name} className="px-3 py-3 text-center">
+                            {has && b.amount?.[t.name] ? (
+                              <span className="font-mono text-xs font-medium text-highlight">
+                                {b.amount[t.name]}
+                              </span>
+                            ) : (
+                              <>
+                                {has ? (
+                                  <CheckIcon className="mx-auto size-4 text-highlight" />
+                                ) : (
+                                  <span aria-hidden="true" className="text-border">
+                                    —
+                                  </span>
+                                )}
+                                <span className="sr-only">{has ? sponsors.yes : sponsors.no}</span>
+                              </>
                             )}
-                            <span className="srOnly">{has ? sponsors.yes : sponsors.no}</span>
-                          </>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p>{sponsors.inKind}</p>
-          <p>{sponsors.minors}</p>
-        </details>
-
-        {/* the way in, as the wall's last row: pick what to support, then reach out */}
-        <div className="sponsorPick">
-          <div className="pickChoose" role="group" aria-labelledby="sponsor-ask">
-            <h3 className="subhead" id="sponsor-ask">
-              {sponsors.ask}
-            </h3>
-            <div className="chips">
-              {sponsors.chips.map((c) => (
-                <button key={c} type="button" className="chip" aria-pressed={picks.includes(c)} onClick={() => toggle(c)}>
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path className="chipPlus" d="M8 3v10M3 8h10" />
-                    <path className="chipTick" d="M3 8.5 6.5 12 13 4.5" />
-                  </svg>
-                  {c}
-                </button>
-              ))}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <p className="chipSum" role="status">
-              {sponsors.picked}
-              <strong>{picks.length ? listOf(picks) : sponsors.none}</strong>
-            </p>
+            <div className="mt-6 space-y-2 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
+              <p>{sponsors.custom}</p>
+              <p>{sponsors.inKind}</p>
+              <p>{sponsors.minors}</p>
+              <p>{sponsors.nonprofit}</p>
+            </div>
           </div>
-          <div className="pickSend">
-            <button type="button" className="btn sponsorCta" onClick={() => open("Sponsorship")}>
-              {sponsors.cta}
-              <span aria-hidden="true">→</span>
-            </button>
-            <p className="pickNote">{sponsors.custom}</p>
-          </div>
-        </div>
+        </details>
       </div>
     </section>
   );

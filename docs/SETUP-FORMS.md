@@ -183,7 +183,7 @@ Parents may write about their child's health, allergies or needs, so treat the p
 - **Wording** of the forms, the portal and their messages: `app/content.ts`, in `forms`, `panels` and
   `portal`.
 - **Judges on the page:** once a judge confirms, add them to `judgeList` in `app/content.ts` (name,
-  half a sentence, a square photo in `public/judges/`, and their LinkedIn URL).
+  job title, company, a square photo in `public/judges/`, and their LinkedIn URL).
 - **An "Email us" link** under the Contact form: put a `mailto:` link in `links.contact` in
   `app/content.ts`.
 - **Limits:** messages per network in `app/api/messages/route.ts` (`SENDS`, `WINDOW`), passcode tries
